@@ -17,20 +17,7 @@ import {
     buildWelcomeWhatsAppMessage,
 } from "@/utils/whatsapp/templates";
 
-export type SafeUser = Omit<User, 'password'>;
-
-export interface CreateUpdateUserResponse {
-    ok: boolean;
-    message: string;
-    data?: SafeUser;
-}
-
-/**
- * Crea o actualiza un usuario en la plataforma.
- * Permite registro con o sin contraseña, y sin sesión obligatoria (ej. invitados GUEST).
- * Si un invitado ya estaba registrado previamente por email o teléfono, se recupera el usuario existente.
- */
-export async function createUpdateUser(data: unknown): Promise<CreateUpdateUserResponse> {
+export const createUpdateUser = async (data: unknown) => {
     const parsedData = userSchema.safeParse(data);
 
     if (!parsedData.success) {
@@ -66,7 +53,10 @@ export async function createUpdateUser(data: unknown): Promise<CreateUpdateUserR
                 });
 
                 if (!existingUser) {
-                    throw new Error("El usuario especificado no existe");
+                    return {
+                        ok: false,
+                        message: "El usuario especificado no existe",
+                    };
                 }
 
                 // Validar colisión de email si cambió
@@ -75,7 +65,10 @@ export async function createUpdateUser(data: unknown): Promise<CreateUpdateUserR
                         where: { email: cleanEmail, id: { not: id } },
                     });
                     if (emailConflict) {
-                        throw new Error("El correo electrónico ya está en uso por otra cuenta");
+                        return {
+                            ok: false,
+                            message: "El correo electrónico ya está en uso por otra cuenta",
+                        };
                     }
                 }
 
@@ -85,7 +78,10 @@ export async function createUpdateUser(data: unknown): Promise<CreateUpdateUserR
                         where: { phone: cleanPhone, id: { not: id } },
                     });
                     if (phoneConflict) {
-                        throw new Error("El número de teléfono ya está en uso por otra cuenta");
+                        return {
+                            ok: false,
+                            message: "El número de teléfono ya está en uso por otra cuenta",
+                        };
                     }
                 }
 
@@ -158,7 +154,7 @@ export async function createUpdateUser(data: unknown): Promise<CreateUpdateUserR
         const { user, isNew, hasPassword } = result;
 
         // Omitir contraseña en el objeto retornado
-        const { password: _, ...safeUser } = user;
+        const { password: _, ...safeUser } = user as User;
 
         // Envíos de notificaciones en segundo plano
         if (isNew) {

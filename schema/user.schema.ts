@@ -9,6 +9,7 @@ export const userSchema = z.object({
     phone: z.string().optional(),
     gender: z.nativeEnum(Gender).optional(),
     role: z.nativeEnum(Role).default(Role.GUEST),
+    isActive: z.boolean().default(true).optional(),
 });
 
 export type UserSchema = z.infer<typeof userSchema>;

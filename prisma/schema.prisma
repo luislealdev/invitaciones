@@ -71,6 +71,7 @@ model User {
     password String?
     gender   Gender?
     role     Role    @default(GUEST)
+    isActive Boolean @default(true)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
