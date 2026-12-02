@@ -7,7 +7,7 @@ import {
   MapPin,
   Music2,
   Martini,
-  Sparkles,
+  Link2,
   Heart,
   ChevronRight,
   ExternalLink,
@@ -170,8 +170,8 @@ export default function InvitationCard({
   return (
     <div
       className={`relative w-full max-w-[430px] mx-auto bg-[#fffafc] rounded-[2.5rem] overflow-hidden text-[#3b2233] selection:bg-pink-200 selection:text-pink-900 ${isEmbedded
-          ? 'shadow-2xl border-4 border-pink-100/90'
-          : 'shadow-[0_20px_70px_rgba(219,39,119,0.18)] border border-pink-100/80'
+        ? 'shadow-2xl border-4 border-pink-100/90'
+        : 'shadow-[0_20px_70px_rgba(219,39,119,0.18)] border border-pink-100/80'
         }`}
     >
       {/* Toast Notification */}
@@ -206,7 +206,7 @@ export default function InvitationCard({
         ))}
       </div>
 
-      {/* Floating Sparkles & Metallic Stars Background Elements */}
+      {/* Floating Link2 & Metallic Stars Background Elements */}
       <div className="absolute top-14 left-4 text-slate-300 text-2xl select-none pointer-events-none animate-sparkle drop-shadow">
         ★
       </div>
@@ -267,7 +267,7 @@ export default function InvitationCard({
 
         {/* Catchphrase tag */}
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/95 border border-pink-200 text-pink-600 text-[11px] font-bold tracking-widest uppercase shadow-xs mb-3">
-          <Sparkles className="w-3 h-3 text-amber-500" />
+          <Link2 className="w-3 h-3 text-amber-500" />
           ¡Estás cordialmente invitad@!
         </div>
 

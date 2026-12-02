@@ -62,8 +62,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         where: { email: email.toLowerCase() }
                     });
 
-                    if (!user || !user.password) {
-                        console.error("User not found");
+                    if (!user || !user.password || !user.isActive) {
+                        console.error("User not found or inactive");
                         return null;
                     }
 

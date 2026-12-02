@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
+import { Toaster } from 'sonner'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'fiestita. | Crea tu invitación de cumpleaños perfecta en minutos',
-  description: 'Diseños increíbles para tus fiestas inolvidables. Tipografía de globos plateados, guestbook interactivo, música en vivo y confirmación RSVP para tus 23 o 24.',
-  keywords: ['invitaciones cumpleaños', 'birthday invitation', 'cumpleaños 23', 'invitaciones aesthetic', 'fiesta norteño'],
-  authors: [{ name: 'fiestita.' }],
+  title: 'Invitta.Link | Crea tu invitación de cumpleaños perfecta en minutos',
+  description: 'Diseños increíbles para tus fiestas inolvidables. Tipografía de globos plateados, guestbook interactivo, música en vivo y confirmación RSVP.',
+  keywords: ['invitaciones cumpleaños', 'birthday invitation', 'invitaciones digitales', 'invitaciones aesthetic'],
+  authors: [{ name: 'Invitta.Link' }],
   icons: {
     icon: [
       {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#fdf2f8',
+  themeColor: '#e8e7d2',
   width: 'device-width',
   initialScale: 1,
 }
@@ -37,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className="scroll-smooth">
+    <html lang="es" className="scrollbar-auto">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -46,8 +47,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased bg-[#fffafc] text-[#3b2233]">
+      <body className="antialiased bg-background text-foreground">
         {children}
+        <Toaster richColors position="top-right" />
       </body>
     </html>
   )

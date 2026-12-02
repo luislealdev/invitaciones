@@ -5,7 +5,7 @@ import Link from 'next/link'
 import InvitationCard from '@/components/InvitationCard'
 import { StepMockupOne, StepMockupTwo, StepMockupThree } from '@/components/PhoneMockupSteps'
 import {
-  Sparkles,
+  Link2,
   Check,
   ChevronRight,
   Heart,
@@ -31,7 +31,7 @@ export default function PlatformLanding() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [creatorModalOpen, setCreatorModalOpen] = useState(false)
   const [selectedPlanModal, setSelectedPlanModal] = useState<'free' | 'pro' | null>(null)
-  
+
   // Customization state for creator simulator
   const [birthdayName, setBirthdayName] = useState('Valeria')
   const [birthdayAge, setBirthdayAge] = useState(23)
@@ -39,11 +39,11 @@ export default function PlatformLanding() {
 
   return (
     <div className="min-h-screen bg-[#fbf7f4] text-[#3b2233] selection:bg-pink-200 selection:text-pink-900">
-      
+
       {/* 1. STICKY NAVIGATION BAR */}
       <header className="sticky top-0 z-40 bg-[#fbf7f4]/90 backdrop-blur-md border-b border-pink-100 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          
+
           {/* Brand Name with Star Icon */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center font-black text-xl shadow-md group-hover:rotate-6 transition-transform">
@@ -51,7 +51,7 @@ export default function PlatformLanding() {
             </div>
             <div className="flex flex-col">
               <span className="font-serif text-2xl font-black italic tracking-tight bg-gradient-to-r from-pink-700 via-pink-600 to-rose-600 bg-clip-text text-transparent flex items-center gap-1">
-                fiestita<span className="text-amber-500">.</span>
+                Invitta.Link<span className="text-amber-500">.</span>
                 <span className="text-amber-400 text-lg not-italic animate-pulse">★</span>
               </span>
               <span className="text-[9px] font-bold tracking-widest text-pink-400 uppercase -mt-1">
@@ -95,7 +95,7 @@ export default function PlatformLanding() {
               onClick={() => setCreatorModalOpen(true)}
               className="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white text-sm font-bold shadow-[0_4px_16px_rgba(219,39,119,0.3)] transition transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Link2 className="w-4 h-4 text-amber-300" />
               <span>Crear Invitación</span>
             </button>
           </div>
@@ -163,13 +163,13 @@ export default function PlatformLanding() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            
+
             {/* Left Column: Hero Copy & CTA */}
             <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-              
+
               {/* Cute Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fef3c7] border border-amber-200/80 text-[#78350f] text-xs font-bold tracking-wide shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                <Link2 className="w-3.5 h-3.5 text-amber-600" />
                 <span>Y2K Girlie & Coquette • Para tus 23, 24 y más 🎀</span>
               </div>
 
@@ -202,7 +202,7 @@ export default function PlatformLanding() {
                   onClick={() => setCreatorModalOpen(true)}
                   className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-pink-600 via-pink-500 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold text-base shadow-[0_12px_30px_rgba(219,39,119,0.35)] transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-amber-200" />
+                  <Link2 className="w-5 h-5 text-amber-200" />
                   <span>¡Empieza a crear ahora!</span>
                 </button>
 
@@ -228,7 +228,7 @@ export default function PlatformLanding() {
 
             {/* Right Column: Live Mobile Interactive Showcase */}
             <div id="demo-showcase" className="lg:col-span-6 relative flex justify-center">
-              
+
               {/* Floating badges around phone */}
               <div className="absolute -top-4 -left-2 sm:left-4 z-30 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-pink-200 shadow-lg text-xs font-bold text-pink-800 flex items-center gap-2 animate-float-slow">
                 <span className="text-base">🪩</span>
@@ -250,7 +250,7 @@ export default function PlatformLanding() {
               <div className="relative w-full max-w-[420px]">
                 {/* Outer Glow */}
                 <div className="absolute -inset-3 bg-gradient-to-r from-pink-400 via-rose-300 to-amber-200 rounded-[52px] blur-lg opacity-40 animate-pulse-glow"></div>
-                
+
                 {/* Phone Hardware Shell */}
                 <div className="relative bg-[#1e101a] rounded-[48px] p-2.5 shadow-[0_30px_90px_rgba(219,39,119,0.3)] border-4 border-pink-900/30">
                   {/* Speaker & Notch */}
@@ -278,7 +278,7 @@ export default function PlatformLanding() {
       {/* 3. FEATURES HIGHLIGHTS SECTION: "Características" */}
       <section id="caracteristicas" className="py-20 bg-white border-y border-pink-100 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-black uppercase tracking-widest text-pink-600 bg-pink-50 px-3.5 py-1 rounded-full border border-pink-200">
               Características Exclusivas
@@ -292,7 +292,7 @@ export default function PlatformLanding() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             {/* Feature 1 */}
             <div className="p-7 rounded-3xl bg-gradient-to-b from-pink-50/70 to-white border border-pink-100 hover:border-pink-300 transition-all duration-200 shadow-xs hover:shadow-md group">
               <div className="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform text-xl">
@@ -339,7 +339,7 @@ export default function PlatformLanding() {
       {/* 4. ARCHITECTURE & FLOW SHOWCASE: "Plantillas / Cómo Funciona" */}
       <section id="plantillas" className="py-24 bg-[#fbf7f4] relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs font-black uppercase tracking-widest text-pink-600 bg-pink-100 px-3.5 py-1 rounded-full">
               Flujo Simple en 3 Pasos
@@ -354,7 +354,7 @@ export default function PlatformLanding() {
 
           {/* Three-step visual guide using stylized mockups of phone screens */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-8 items-start">
-            
+
             {/* Step 1 */}
             <div className="flex flex-col items-center text-center space-y-5">
               <div className="relative w-full">
@@ -416,7 +416,7 @@ export default function PlatformLanding() {
       {/* 5. PRICING & PLANS SECTION: "Precios" */}
       <section id="precios" className="py-24 bg-gradient-to-b from-white via-pink-50/50 to-[#fbf7f4] border-t border-pink-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs font-black uppercase tracking-widest text-pink-600 bg-pink-100 px-3.5 py-1 rounded-full">
               Precios Claros
@@ -431,7 +431,7 @@ export default function PlatformLanding() {
 
           {/* Clean Cards as specified: Plan Básico (Gratis) & Plan Pro / Fiesta Total ($49 MXN) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-            
+
             {/* Plan 1: Plan Básico (Gratis) */}
             <div className="p-8 rounded-3xl bg-white border-2 border-pink-200/80 shadow-md hover:border-pink-300 transition-all flex flex-col justify-between">
               <div>
@@ -444,7 +444,7 @@ export default function PlatformLanding() {
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-pink-950">
                   Plan Básico (Gratis)
                 </h3>
-                
+
                 <div className="my-6">
                   <span className="font-serif text-4xl font-black text-gray-900">$0</span>
                   <span className="text-gray-500 text-sm ml-2 font-medium">/ para siempre</span>
@@ -486,7 +486,7 @@ export default function PlatformLanding() {
 
             {/* Plan 2: Plan Pro / Fiesta Total ($49 MXN) */}
             <div className="relative p-8 rounded-3xl bg-gradient-to-b from-pink-600 to-rose-600 text-white shadow-[0_20px_50px_rgba(219,39,119,0.35)] border-2 border-pink-400 flex flex-col justify-between">
-              
+
               {/* Most Popular Badge */}
               <div className="absolute -top-3.5 right-6 px-4 py-1 rounded-full bg-[#fef3c7] text-[#78350f] font-black text-xs shadow-md flex items-center gap-1">
                 <Crown className="w-3.5 h-3.5 text-amber-600" />
@@ -542,7 +542,7 @@ export default function PlatformLanding() {
                   onClick={() => setSelectedPlanModal('pro')}
                   className="w-full py-4 rounded-2xl bg-white hover:bg-pink-50 text-pink-700 font-bold text-base shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <Link2 className="w-4 h-4 text-amber-500" />
                   <span>Seleccionar Plan Pro ($49 MXN)</span>
                 </button>
               </div>
@@ -585,7 +585,7 @@ export default function PlatformLanding() {
         className="fixed bottom-6 right-6 z-40 px-5 py-3.5 rounded-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-500 hover:from-pink-700 hover:to-rose-600 text-white font-black text-sm shadow-[0_10px_30px_rgba(219,39,119,0.45)] border-2 border-white/70 flex items-center gap-2 transition-transform transform hover:scale-105 active:scale-95 cursor-pointer"
         aria-label="Crea la tuya ahora"
       >
-        <Sparkles className="w-4 h-4 text-amber-300 animate-spin" />
+        <Link2 className="w-4 h-4 text-amber-300 animate-spin" />
         <span>✨ Crea la tuya ahora</span>
       </button>
 
@@ -637,11 +637,10 @@ export default function PlatformLanding() {
                       key={age}
                       type="button"
                       onClick={() => setBirthdayAge(age)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                        birthdayAge === age
-                          ? 'bg-pink-600 text-white border-pink-600 shadow-xs'
-                          : 'bg-pink-50/50 text-pink-800 border-pink-200 hover:bg-pink-100'
-                      }`}
+                      className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${birthdayAge === age
+                        ? 'bg-pink-600 text-white border-pink-600 shadow-xs'
+                        : 'bg-pink-50/50 text-pink-800 border-pink-200 hover:bg-pink-100'
+                        }`}
                     >
                       #{age}
                     </button>
@@ -656,22 +655,20 @@ export default function PlatformLanding() {
                 <div className="grid grid-cols-2 gap-2">
                   <div
                     onClick={() => setSelectedVibe('y2k')}
-                    className={`p-3 rounded-xl border cursor-pointer flex items-center gap-2 ${
-                      selectedVibe === 'y2k'
-                        ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold'
-                        : 'border-gray-200 bg-white text-gray-700'
-                    }`}
+                    className={`p-3 rounded-xl border cursor-pointer flex items-center gap-2 ${selectedVibe === 'y2k'
+                      ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold'
+                      : 'border-gray-200 bg-white text-gray-700'
+                      }`}
                   >
                     <span>🪩</span>
                     <span className="text-xs">Y2K Coquette #23</span>
                   </div>
                   <div
                     onClick={() => setSelectedVibe('glam')}
-                    className={`p-3 rounded-xl border cursor-pointer flex items-center gap-2 ${
-                      selectedVibe === 'glam'
-                        ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold'
-                        : 'border-gray-200 bg-white text-gray-700'
-                    }`}
+                    className={`p-3 rounded-xl border cursor-pointer flex items-center gap-2 ${selectedVibe === 'glam'
+                      ? 'border-pink-500 bg-pink-50 text-pink-900 font-bold'
+                      : 'border-gray-200 bg-white text-gray-700'
+                      }`}
                   >
                     <span>🍸</span>
                     <span className="text-xs">Golden Glam</span>
@@ -680,7 +677,7 @@ export default function PlatformLanding() {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                <Link2 className="w-4 h-4 text-amber-600 flex-shrink-0" />
                 <span>Foto de niña cargada desde <code className="font-mono font-bold">/img/IMG_9925.PNG</code> con gorrito digital 🎀</span>
               </div>
 
