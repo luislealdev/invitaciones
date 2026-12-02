@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Sparkles,
+  Link2,
   Upload,
   Image as ImageIcon,
   Share2,
@@ -200,7 +200,7 @@ export function StepMockupThree() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-pink-200 pb-1.5 mb-2">
             <span className="text-[9px] font-black text-pink-600">
-              fiestita.link/vale23 🔗
+              Invitta.Link.link/vale23 🔗
             </span>
             <span className="text-[8px] bg-pink-600 text-white font-bold px-1.5 py-0.5 rounded-full">
               ¡En vivo!

@@ -12,6 +12,7 @@ interface UpdateURLParams {
         startDate?: string;
         endDate?: string;
         status?: string;
+        eventType?: string;
         receiverId?: number | string;
         month?: number | string;
         year?: number | string;
@@ -71,11 +72,21 @@ export const updateURL = ({
     }
 
     if (newParams.status !== undefined) {
-        if (newParams.status) {
+        if (newParams.status && newParams.status !== 'ALL') {
             params.set('status', newParams.status);
         } else {
             params.delete('status');
         }
+        params.delete('page');
+    }
+
+    if (newParams.eventType !== undefined) {
+        if (newParams.eventType && newParams.eventType !== 'ALL') {
+            params.set('eventType', newParams.eventType);
+        } else {
+            params.delete('eventType');
+        }
+        params.delete('page');
     }
 
     if (newParams.receiverId !== undefined) {

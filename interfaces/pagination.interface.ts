@@ -1,3 +1,5 @@
+import { EventType, InvitationStatus } from "@prisma/client";
+
 export interface PaginationProps {
   page?: number;
   take?: number;
@@ -7,6 +9,13 @@ export interface PaginationProps {
   categoryId?: number;
   isActive?: boolean;
   role?: string;
+  eventType?: EventType;
+  status?: InvitationStatus;
+  invitationId?: number;
+  templateId?: number;
+  userId?: number;
+  guestId?: number;
+  attendanceId?: number;
 }
 
 export interface ISearchParams {
@@ -18,6 +27,7 @@ export interface ISearchParams {
   role?: string;
   gender?: string;
   status?: string;
+  eventType?: string;
   userId?: string;
   fundPage?: string;
   token?: string;
@@ -49,6 +59,5 @@ export interface UpdateURLParams {
   role?: string | number;
   year?: number | string;
   month?: number | string;
-  [key: string]: any;
+  [key: string]: string | number | boolean | null | undefined;
 }
-

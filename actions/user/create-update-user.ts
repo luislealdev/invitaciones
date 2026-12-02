@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import bcryptjs from "bcryptjs";
 import { after } from "next/server";
 import { Role, type User } from "@prisma/client";
-
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { auth } from "@/auth.config";
 import { userSchema } from "@/schema/user.schema";
@@ -206,6 +206,8 @@ export const createUpdateUser = async (data: unknown) => {
                 }
             });
         }
+
+        revalidatePath("/users");
 
         return {
             ok: true,

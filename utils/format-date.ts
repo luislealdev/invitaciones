@@ -1,3 +1,211 @@
+export const DEFAULT_TIMEZONE = 'America/Mexico_City';
+
+export const isValidTimeZone = (timeZone: string): boolean => {
+    try {
+        new Intl.DateTimeFormat(undefined, { timeZone });
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+const getSafeTimeZone = (timeZone?: string): string => {
+    if (!timeZone) return DEFAULT_TIMEZONE;
+    const trimmed = timeZone.trim();
+    return isValidTimeZone(trimmed) ? trimmed : DEFAULT_TIMEZONE;
+};
+
+const getTimeZoneOffsetMs = (date: Date, timeZone: string): number => {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+    });
+
+    const parts = formatter.formatToParts(date);
+    let year = 0;
+    let month = 0;
+    let day = 0;
+    let hour = 0;
+    let minute = 0;
+    let second = 0;
+
+    for (const part of parts) {
+        if (part.type === 'year') year = parseInt(part.value, 10);
+        if (part.type === 'month') month = parseInt(part.value, 10);
+        if (part.type === 'day') day = parseInt(part.value, 10);
+        if (part.type === 'hour') hour = parseInt(part.value, 10);
+        if (part.type === 'minute') minute = parseInt(part.value, 10);
+        if (part.type === 'second') second = parseInt(part.value, 10);
+    }
+
+    if (hour === 24) hour = 0;
+
+    const asUTC = Date.UTC(year, month - 1, day, hour, minute, second, date.getUTCMilliseconds());
+    return asUTC - date.getTime();
+};
+
+const isValidCalendarDate = (year: number, month: number, day: number): boolean => {
+    if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    return (
+        probe.getUTCFullYear() === year &&
+        probe.getUTCMonth() === month - 1 &&
+        probe.getUTCDate() === day
+    );
+};
+
+const zonedDateTimeToUTC = (
+    year: number,
+    month: number,
+    day: number,
+    hour: number,
+    minute: number,
+    second: number,
+    millisecond: number,
+    timeZone: string = DEFAULT_TIMEZONE
+): Date => {
+    if (!isValidCalendarDate(year, month, day)) {
+        return new Date(Number.NaN);
+    }
+    const safeTz = getSafeTimeZone(timeZone);
+    const utcGuess = Date.UTC(year, month - 1, day, hour, minute, second, millisecond);
+    const offset1 = getTimeZoneOffsetMs(new Date(utcGuess), safeTz);
+    let adjusted = utcGuess - offset1;
+    const offset2 = getTimeZoneOffsetMs(new Date(adjusted), safeTz);
+    if (offset2 !== offset1) {
+        adjusted = utcGuess - offset2;
+    }
+    return new Date(adjusted);
+};
+
+const parseCalendarParts = (
+    value: string
+): { year: number; month: number; day: number } | null => {
+    const trimmed = value.trim();
+    const ymdMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    if (ymdMatch) {
+        const year = parseInt(ymdMatch[1], 10);
+        const month = parseInt(ymdMatch[2], 10);
+        const day = parseInt(ymdMatch[3], 10);
+        return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+    }
+
+    const dmyMatch = /^(\d{2})-(\d{2})-(\d{4})$/.exec(trimmed);
+    if (dmyMatch) {
+        const day = parseInt(dmyMatch[1], 10);
+        const month = parseInt(dmyMatch[2], 10);
+        const year = parseInt(dmyMatch[3], 10);
+        return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+    }
+
+    return null;
+};
+
+const parseLocalDateTimeParts = (
+    value: string
+): {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+    minute: number;
+    second: number;
+    millisecond: number;
+} | null => {
+    const trimmed = value.trim();
+    const match =
+        /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(
+            trimmed
+        );
+    if (!match) return null;
+
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const day = parseInt(match[3], 10);
+    const hour = parseInt(match[4], 10);
+    const minute = parseInt(match[5], 10);
+    const second = match[6] ? parseInt(match[6], 10) : 0;
+    const millisecond = match[7] ? parseInt(match[7].padEnd(3, '0'), 10) : 0;
+
+    if (
+        !isValidCalendarDate(year, month, day) ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59 ||
+        second < 0 ||
+        second > 59
+    ) {
+        return null;
+    }
+
+    return { year, month, day, hour, minute, second, millisecond };
+};
+
+const hasExplicitTimeZone = (value: string): boolean => {
+    return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value.trim());
+};
+
+export const parseDateTimeInTimeZone = (
+    value: Date | string | null | undefined,
+    timeZone: string = DEFAULT_TIMEZONE
+): Date | null => {
+    if (value == null) return null;
+
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? null : value;
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    const safeTz = getSafeTimeZone(timeZone);
+
+    if (hasExplicitTimeZone(trimmed)) {
+        const parsed = new Date(trimmed);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    const calendar = parseCalendarParts(trimmed);
+    if (calendar) {
+        const parsed = zonedDateTimeToUTC(
+            calendar.year,
+            calendar.month,
+            calendar.day,
+            0,
+            0,
+            0,
+            0,
+            safeTz
+        );
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    const localDateTime = parseLocalDateTimeParts(trimmed);
+    if (localDateTime) {
+        const parsed = zonedDateTimeToUTC(
+            localDateTime.year,
+            localDateTime.month,
+            localDateTime.day,
+            localDateTime.hour,
+            localDateTime.minute,
+            localDateTime.second,
+            localDateTime.millisecond,
+            safeTz
+        );
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    const fallback = new Date(trimmed);
+    return Number.isNaN(fallback.getTime()) ? null : fallback;
+};
+
 const months = [
     'ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
@@ -28,19 +236,22 @@ export const formatTime = (date?: Date | string | null): string => {
     }).format(d);
 };
 
-export const formatInMexicoCity = (date: Date | string | null | undefined): string => {
+export const formatDateTimeLocalInTimeZone = (
+    date: Date | string | null | undefined,
+    timeZone: string = DEFAULT_TIMEZONE
+): string => {
     if (!date) return '';
     const d = new Date(date);
     if (Number.isNaN(d.getTime())) return '';
 
     const formatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Mexico_City',
+        timeZone: getSafeTimeZone(timeZone),
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hourCycle: 'h23',
     });
 
     const parts = formatter.formatToParts(d);
@@ -58,6 +269,10 @@ export const formatInMexicoCity = (date: Date | string | null | undefined): stri
     return `${year}-${month}-${day}T${hour}:${minute}`;
 };
 
+export const formatInMexicoCity = (date: Date | string | null | undefined): string => {
+    return formatDateTimeLocalInTimeZone(date, DEFAULT_TIMEZONE);
+};
+
 export const toDateTimeLocal = (date: Date | string) => {
     return formatInMexicoCity(date);
 };
@@ -67,13 +282,12 @@ export const toMexicoCityISOString = (dateTimeLocalStr: string | null | undefine
     // Limpiar posibles sufijos de zona horaria existentes
     const cleanStr = dateTimeLocalStr
         .trim()
-        .replace(" ", "T")
+        .replace(' ', 'T')
         .split('Z')[0]
         .split(/[+-]\d{2}:?\d{2}$/)[0]
         .slice(0, 16);
-    // Agregar desfase de America/Mexico_City (-06:00)
-    const date = new Date(`${cleanStr}:00-06:00`);
-    if (Number.isNaN(date.getTime())) return '';
+    const date = parseDateTimeInTimeZone(cleanStr, DEFAULT_TIMEZONE);
+    if (!date) return '';
     return date.toISOString();
 };
 
@@ -119,7 +333,7 @@ export const convertUTCToClinicLocal = (utcDateStr: string | Date): Date => {
     if (!clinicTimeStr) {
         return new Date(Number.NaN);
     }
-    return new Date(`${clinicTimeStr}:00-06:00`);
+    return parseDateTimeInTimeZone(clinicTimeStr, DEFAULT_TIMEZONE) ?? new Date(Number.NaN);
 };
 
 export const toISODate = (date: Date | string) => {
@@ -240,32 +454,71 @@ export const formatRecurrenceDays = (days: number[]): string => {
     return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 };
 
-const normalizeDateString = (value: string): string => {
-    const trimmed = value.trim();
-    const ddmmyyyyMatch = /^(\d{2})-(\d{2})-(\d{4})$/.exec(trimmed);
-    if (ddmmyyyyMatch) {
-        const [, d, m, y] = ddmmyyyyMatch;
-        return `${y}-${m}-${d}`;
+export const startOfDayMexicoCity = (
+    value: string,
+    timeZone: string = DEFAULT_TIMEZONE
+): Date => {
+    const safeTz = getSafeTimeZone(timeZone);
+    const calendar = parseCalendarParts(value);
+    if (calendar) {
+        return zonedDateTimeToUTC(
+            calendar.year,
+            calendar.month,
+            calendar.day,
+            0,
+            0,
+            0,
+            0,
+            safeTz
+        );
     }
-    return trimmed;
+    return parseDateTimeInTimeZone(value, safeTz) ?? new Date(Number.NaN);
 };
 
-export const startOfDayMexicoCity = (value: string): Date => {
-    const normalized = normalizeDateString(value);
-    if (normalized.includes('T')) {
-        return new Date(normalized);
+export const endOfDayMexicoCity = (
+    value: string,
+    timeZone: string = DEFAULT_TIMEZONE
+): Date => {
+    const safeTz = getSafeTimeZone(timeZone);
+    const calendar = parseCalendarParts(value);
+    if (calendar) {
+        return zonedDateTimeToUTC(
+            calendar.year,
+            calendar.month,
+            calendar.day,
+            23,
+            59,
+            59,
+            999,
+            safeTz
+        );
     }
-    const date = new Date(`${normalized}T00:00:00.000-06:00`);
-    return Number.isNaN(date.getTime()) ? new Date(normalized) : date;
+    return parseDateTimeInTimeZone(value, safeTz) ?? new Date(Number.NaN);
 };
 
-export const endOfDayMexicoCity = (value: string): Date => {
-    const normalized = normalizeDateString(value);
-    if (normalized.includes('T')) {
-        return new Date(normalized);
+export const buildDateRangeFilter = (
+    startDate?: string,
+    endDate?: string,
+    timeZone: string = DEFAULT_TIMEZONE
+): { gte?: Date; lte?: Date } | undefined => {
+    const safeTz = getSafeTimeZone(timeZone);
+    const filter: { gte?: Date; lte?: Date } = {};
+
+    if (startDate && startDate.trim()) {
+        const parsedStart = startOfDayMexicoCity(startDate, safeTz);
+        if (!Number.isNaN(parsedStart.getTime())) {
+            filter.gte = parsedStart;
+        }
     }
-    const date = new Date(`${normalized}T23:59:59.999-06:00`);
-    return Number.isNaN(date.getTime()) ? new Date(normalized) : date;
+
+    if (endDate && endDate.trim()) {
+        const parsedEnd = endOfDayMexicoCity(endDate, safeTz);
+        if (!Number.isNaN(parsedEnd.getTime())) {
+            filter.lte = parsedEnd;
+        }
+    }
+
+    return filter.gte || filter.lte ? filter : undefined;
 };
 
 export const formatKidAge = (

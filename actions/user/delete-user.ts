@@ -1,6 +1,8 @@
-import { User } from "@prisma/client";
+"use server";
+
 import prisma from "@/lib/prisma";
 import { auth } from "@/auth.config";
+import { revalidatePath } from "next/cache";
 
 export const deleteUser = async (id: number) => {
     const session = await auth();
@@ -19,6 +21,7 @@ export const deleteUser = async (id: number) => {
             data: { isActive: false },
         });
 
+        revalidatePath("/users");
         return {
             ok: true,
             message: "Usuario eliminado exitosamente",
