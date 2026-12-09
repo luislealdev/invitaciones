@@ -3,12 +3,7 @@ import {
     buildPasswordRecoveryEmailHtml,
     buildSetPasswordEmailHtml,
     buildWelcomeEmailHtml,
-    buildPaymentNotificationEmailHtml,
-    buildPaymentDeletionEmailHtml,
     buildUserDeletedEmailHtml,
-    buildSubscriptionConfirmationEmailHtml,
-    type PaymentEmailData,
-    type SubscriptionEmailData,
     buildInvitationEmailHtml,
     type InvitationEmailData,
 } from './emails/templates';
@@ -120,51 +115,7 @@ export async function sendWelcomeEmail({ to, name }: WelcomeEmailOptions): Promi
     }
 }
 
-// 4. Confirmación de Pago
-export interface PaymentNotificationEmailOptions extends PaymentEmailData {
-    to: string;
-}
-
-export async function sendPaymentNotificationEmail({ to, ...data }: PaymentNotificationEmailOptions): Promise<SendEmailResponse> {
-    const htmlContent = buildPaymentNotificationEmailHtml(data);
-
-    try {
-        const mailer = await getTransporter();
-        await mailer.sendMail({
-            from: DEFAULT_FROM,
-            to,
-            subject: '✅ Confirmación de Pago - Invitta.link',
-            html: htmlContent,
-        });
-
-        return { ok: true };
-    } catch (error) {
-        console.error('[SEND_EMAIL_ERROR] sendPaymentNotificationEmail:', error);
-        return { ok: false, error: 'Error al enviar el correo de confirmación de pago' };
-    }
-}
-
-// 5. Notificación de Pago Eliminado
-export async function sendPaymentDeletionEmail({ to, ...data }: PaymentNotificationEmailOptions): Promise<SendEmailResponse> {
-    const htmlContent = buildPaymentDeletionEmailHtml(data);
-
-    try {
-        const mailer = await getTransporter();
-        await mailer.sendMail({
-            from: DEFAULT_FROM,
-            to,
-            subject: '⚠️ Notificación: Registro de pago cancelado - Invitta.link',
-            html: htmlContent,
-        });
-
-        return { ok: true };
-    } catch (error) {
-        console.error('[SEND_EMAIL_ERROR] sendPaymentDeletionEmail:', error);
-        return { ok: false, error: 'Error al enviar la notificación de pago eliminado' };
-    }
-}
-
-// 6. Cuenta Eliminada
+// 4. Cuenta Eliminada
 export interface UserDeletedEmailOptions {
     to: string;
     name?: string;
@@ -189,32 +140,7 @@ export async function sendUserDeletedEmail({ to, name }: UserDeletedEmailOptions
     }
 }
 
-// 7. Confirmación de Suscripción
-export interface SubscriptionEmailOptions extends SubscriptionEmailData {
-    to: string;
-}
-
-export async function sendSubscriptionConfirmationEmail({ to, ...data }: SubscriptionEmailOptions): Promise<SendEmailResponse> {
-    const htmlContent = buildSubscriptionConfirmationEmailHtml(data);
-    const actionTitle = data.isUpdate ? 'Suscripción Actualizada' : '¡Suscripción Confirmada!';
-
-    try {
-        const mailer = await getTransporter();
-        await mailer.sendMail({
-            from: DEFAULT_FROM,
-            to,
-            subject: `🎉 ${actionTitle} - Invitta.link`,
-            html: htmlContent,
-        });
-
-        return { ok: true };
-    } catch (error) {
-        console.error('[SEND_EMAIL_ERROR] sendSubscriptionConfirmationEmail:', error);
-        return { ok: false, error: 'Error al enviar el correo de suscripción' };
-    }
-}
-
-// 8. Invitación a un evento
+// 5. Invitación a un evento
 export interface InvitationEmailOptions extends InvitationEmailData {
     to: string;
     subject: string;
