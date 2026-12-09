@@ -272,6 +272,28 @@ export const formatDateTimeLocalInTimeZone = (
     return `${year}-${month}-${day}T${hour}:${minute}`;
 };
 
+// Fecha y hora legibles en la zona del evento, p. ej. "sábado, 19 de diciembre de 2026, 20:00 hrs".
+// Formato de 24 h: "p.m." chocaría con el punto final de los mensajes ("…el {fecha}.").
+export const formatEventDateTime = (
+    date: Date | string | null | undefined,
+    timeZone: string = DEFAULT_TIMEZONE
+): string => {
+    if (!date) return '';
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return '';
+
+    const zone = getSafeTimeZone(timeZone);
+    const day = new Intl.DateTimeFormat('es-MX', { timeZone: zone, dateStyle: 'full' }).format(d);
+    const time = new Intl.DateTimeFormat('es-MX', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).format(d);
+
+    return `${day}, ${time} hrs`;
+};
+
 export const formatInMexicoCity = (date: Date | string | null | undefined): string => {
     return formatDateTimeLocalInTimeZone(date, DEFAULT_TIMEZONE);
 };
