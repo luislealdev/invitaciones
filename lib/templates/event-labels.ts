@@ -1,4 +1,10 @@
-import { EventType, InvitationStatus } from "@prisma/client";
+import { AttendanceStatus, EventType, InvitationStatus } from "@prisma/client";
+
+export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
+    PENDING: "Pendiente",
+    CONFIRMED: "Confirmado",
+    DECLINED: "No asiste",
+};
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
     WEDDING: "Boda",

@@ -19,6 +19,7 @@ import {
     Plus,
     Search,
     Smartphone,
+    Users,
 } from "lucide-react";
 
 import { deleteInvitation } from "@/actions/invitation";
@@ -324,6 +325,16 @@ export function InvitationsList({
                                 >
                                     <MessageSquare className="size-3.5" />
                                     <span>Buzón</span>
+                                </Button>
+                                <Button
+                                    render={<Link href={`/invitations/${invitation.id}/guests`} />}
+                                    variant="outline"
+                                    size="sm"
+                                    className="gap-1 cursor-pointer"
+                                    title="Lista de invitados"
+                                >
+                                    <Users className="size-3.5" />
+                                    <span>Invitados</span>
                                 </Button>
                                 <Button
                                     render={<Link href={`/editor/${invitation.id}`} />}
