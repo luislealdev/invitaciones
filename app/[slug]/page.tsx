@@ -6,6 +6,7 @@ import { getAttendanceByToken } from "@/actions/attendance";
 import { getPublicInvitationBySlug } from "@/actions/invitation";
 import { parseHeroContent } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
+import { SoundtrackPlayer } from "@/components/invitation-renderer/SoundtrackPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function PublicInvitationPage({
                         : undefined
                 }
             />
+            {result.data.soundtrack && <SoundtrackPlayer src={result.data.soundtrack} />}
         </main>
     );
 }

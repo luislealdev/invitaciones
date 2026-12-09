@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BlockType, DeliveryChannel, EventType, InvitationStatus } from "@prisma/client";
 import { jsonObjectSchema, positiveIdSchema } from "./json.schema";
+import { assetUrlSchema } from "./asset.schema";
 
 export const invitationBlockSchema = z.object({
     id: z.number().int().positive().optional(),
@@ -30,7 +31,7 @@ export const invitationSchema = z.object({
     eventType: z.nativeEnum(EventType),
     eventDate: z.union([z.date(), z.string()]).optional().nullable(),
     timezone: z.string().trim().min(1, "La zona horaria no puede estar vacía").optional(),
-    soundtrack: z.string().trim().optional().nullable(),
+    soundtrack: assetUrlSchema.optional().nullable(),
     theme: jsonObjectSchema.optional(),
     status: z.nativeEnum(InvitationStatus).optional(),
     blocks: z.array(invitationBlockSchema).optional(),
