@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import { auth } from "@/auth.config";
 import { invitationSchema } from "@/schema/invitation.schema";
 import { toInputJsonValue } from "@/schema/json.schema";
-import { generateSlug } from "@/utils/utils";
+import { generateSlug, RESERVED_SLUGS } from "@/utils/utils";
 import {
     DEFAULT_TIMEZONE,
     isValidTimeZone,
@@ -80,6 +80,13 @@ export const createUpdateInvitation = async (data: unknown) => {
             return {
                 ok: false,
                 message: "No se pudo generar un slug válido para la invitación",
+            };
+        }
+
+        if (RESERVED_SLUGS.has(cleanSlug)) {
+            return {
+                ok: false,
+                message: "Ese enlace está reservado por la plataforma, elige otro",
             };
         }
 

@@ -36,5 +36,12 @@ export const invitationSchema = z.object({
     blocks: z.array(invitationBlockSchema).optional(),
 });
 
+export const invitationSlugSchema = z
+    .string({ invalid_type_error: "El enlace de la invitación no es válido" })
+    .trim()
+    .min(1, "El enlace de la invitación es requerido")
+    .max(100, "El enlace de la invitación no es válido")
+    .regex(/^[a-z0-9-]+$/, "El enlace de la invitación no es válido");
+
 export type InvitationSchema = z.infer<typeof invitationSchema>;
 export type InvitationBlockSchema = z.infer<typeof invitationBlockSchema>;

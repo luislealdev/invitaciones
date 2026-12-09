@@ -269,7 +269,18 @@ export function InvitationsList({
                                     {invitation.name}
                                 </CardTitle>
                                 <CardDescription className="text-xs truncate">
-                                    /{invitation.slug}
+                                    {invitation.status === InvitationStatus.PUBLISHED ? (
+                                        <Link
+                                            href={`/${invitation.slug}`}
+                                            target="_blank"
+                                            className="underline-offset-2 hover:text-foreground hover:underline"
+                                            title="Abrir invitación pública"
+                                        >
+                                            /{invitation.slug}
+                                        </Link>
+                                    ) : (
+                                        `/${invitation.slug}`
+                                    )}
                                 </CardDescription>
                             </CardHeader>
 
