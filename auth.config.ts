@@ -16,16 +16,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         jwt({ token, user }) {
             if (user) {
-                token.data = user;
+                // Solo lo que la app lee de la sesión; Auth.js maneja el id como texto.
+                token.data = {
+                    id: Number(user.id),
+                    name: user.name,
+                    email: user.email ?? "",
+                    role: user.role,
+                };
             }
 
             return token;
         },
 
         session({ session, token }) {
-
-            session.user = token.data as any;
-            return session;
+            return token.data ? { ...session, user: token.data } : session;
         },
     },
     providers: [
@@ -74,11 +78,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         return null;
                     }
 
-                    // Regresar el usuario sin el password
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    const { password: _, ...rest } = user;
-
-                    return rest as any;
+                    // Regresar solo los datos de sesión, nunca el password
+                    return {
+                        id: String(user.id),
+                        name: user.name,
+                        email: user.email,
+                        role: user.role,
+                    };
                 } catch (error) {
                     console.error("Error en authorize:", error);
                     return null;
