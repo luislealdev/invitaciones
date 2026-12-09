@@ -496,3 +496,45 @@ export function buildSubscriptionConfirmationEmailHtml(data: SubscriptionEmailDa
         content,
     });
 }
+
+const escapeHtml = (text: string) =>
+    text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+export interface InvitationEmailData {
+    eventName: string;
+    message: string;
+    link: string;
+}
+
+/**
+ * Correo de invitación a un evento. El mensaje lo escribe el anfitrión: se escapa antes de insertarlo.
+ */
+export function buildInvitationEmailHtml({ eventName, message, link }: InvitationEmailData): string {
+    const content = `
+        <h2 style="color: #1e293b; font-size: 22px; font-weight: 700; margin: 0 0 16px; text-align: center;">${escapeHtml(eventName)}</h2>
+        <p style="color: #334155; font-size: 15px; margin: 0; line-height: 1.7;">
+            ${escapeHtml(message).replace(/\r?\n/g, '<br>')}
+        </p>
+        <div style="text-align: center; margin: 32px 0 8px;">
+            <a href="${escapeHtml(link)}"
+               style="display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%); color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 15px;">
+                Ver mi invitación
+            </a>
+        </div>
+        <p style="color: #94a3b8; font-size: 12px; margin: 16px 0 0; text-align: center; word-break: break-all;">
+            Si el botón no funciona, copia este enlace: ${escapeHtml(link)}
+        </p>
+    `;
+
+    return renderEmailShell({
+        title: eventName,
+        badgeEmoji: '💌',
+        headerTitle: '¡Estás invitado!',
+        content,
+    });
+}

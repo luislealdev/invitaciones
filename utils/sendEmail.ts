@@ -9,6 +9,8 @@ import {
     buildSubscriptionConfirmationEmailHtml,
     type PaymentEmailData,
     type SubscriptionEmailData,
+    buildInvitationEmailHtml,
+    type InvitationEmailData,
 } from './emails/templates';
 
 let transporter: Transporter | null = null;
@@ -21,10 +23,11 @@ async function getTransporter() {
     transporter = nodemailer.default.createTransport({
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT),
-        auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS,
-        },
+        secure: process.env.SMTP_SECURE === 'true',
+        // Sin usuario (p. ej. Mailpit en local) no se autentica.
+        auth: process.env.SMTP_USER
+            ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+            : undefined,
     });
 
     return transporter;
@@ -208,5 +211,28 @@ export async function sendSubscriptionConfirmationEmail({ to, ...data }: Subscri
     } catch (error) {
         console.error('[SEND_EMAIL_ERROR] sendSubscriptionConfirmationEmail:', error);
         return { ok: false, error: 'Error al enviar el correo de suscripción' };
+    }
+}
+
+// 8. Invitación a un evento
+export interface InvitationEmailOptions extends InvitationEmailData {
+    to: string;
+    subject: string;
+}
+
+export async function sendInvitationEmail({ to, subject, ...data }: InvitationEmailOptions): Promise<SendEmailResponse> {
+    try {
+        const mailer = await getTransporter();
+        await mailer.sendMail({
+            from: DEFAULT_FROM,
+            to,
+            subject,
+            html: buildInvitationEmailHtml(data),
+        });
+
+        return { ok: true };
+    } catch (error) {
+        console.error('[SEND_EMAIL_ERROR] sendInvitationEmail:', error);
+        return { ok: false, error: 'No se pudo enviar el correo de invitación' };
     }
 }
