@@ -291,7 +291,7 @@ export function InvitationsList({
                                     <span>
                                         Fecha del evento:{" "}
                                         <strong className="font-medium text-foreground">
-                                            {formatDate(invitation.eventDate)}
+                                            {formatDate(invitation.eventDate, invitation.timezone)}
                                         </strong>
                                     </span>
                                 </div>
