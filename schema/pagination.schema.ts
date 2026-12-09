@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EventType, InvitationStatus, Role } from "@prisma/client";
+import { AttendanceStatus, EventType, InvitationStatus, Role } from "@prisma/client";
 
 export const paginationSchema = z.object({
     page: z.number().int().min(1).default(1),
@@ -17,6 +17,7 @@ export const paginationSchema = z.object({
     userId: z.number().int().positive().optional(),
     guestId: z.number().int().positive().optional(),
     attendanceId: z.number().int().positive().optional(),
+    attendanceStatus: z.nativeEnum(AttendanceStatus).optional(),
 });
 
 export type PaginationInput = z.infer<typeof paginationSchema>;
