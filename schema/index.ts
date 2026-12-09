@@ -1,3 +1,4 @@
+export * from "./asset.schema";
 export * from "./attendance.schema";
 export * from "./invitation.schema";
 export * from "./json.schema";

@@ -1,4 +1,4 @@
-import { AttendanceStatus, EventType, InvitationStatus } from "@prisma/client";
+import { AssetType, AttendanceStatus, EventType, InvitationStatus } from "@prisma/client";
 
 export interface PaginationProps {
   page?: number;
@@ -17,6 +17,7 @@ export interface PaginationProps {
   guestId?: number;
   attendanceId?: number;
   attendanceStatus?: AttendanceStatus;
+  assetType?: AssetType;
 }
 
 export interface ISearchParams {
