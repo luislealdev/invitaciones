@@ -187,6 +187,7 @@ export function InvitationsList({
                 <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-3">
                     <Select
                         value={status || "ALL"}
+                        items={{ ALL: "Todos los estados", ...INVITATION_STATUS_LABELS }}
                         onValueChange={(value) => {
                             if (value !== null) {
                                 handleStatusChange(String(value));

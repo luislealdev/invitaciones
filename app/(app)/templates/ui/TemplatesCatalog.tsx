@@ -200,6 +200,7 @@ export function TemplatesCatalog({
                 <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-3">
                     <Select
                         value={eventType || "ALL"}
+                        items={{ ALL: "Todos los eventos", ...EVENT_TYPE_LABELS }}
                         onValueChange={(value) => {
                             if (value !== null) {
                                 handleEventTypeChange(String(value));

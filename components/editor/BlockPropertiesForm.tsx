@@ -43,6 +43,13 @@ interface BlockPropertiesFormProps {
     onDelete: () => void;
 }
 
+const ITINERARY_ICON_LABELS: Record<NonNullable<IItineraryItem["iconType"]>, string> = {
+    toast: "Brindis",
+    music: "Música",
+    cake: "Pastel",
+    party: "Fiesta",
+};
+
 const serializeItineraryItems = (items: IItineraryItem[]): Prisma.InputJsonArray => {
     return items.map((item) => ({
         time: item.time,
@@ -360,6 +367,7 @@ export function BlockPropertiesForm({
                                     <div className="grid grid-cols-2 gap-2 items-center">
                                         <Select
                                             value={item.iconType || "party"}
+                                            items={ITINERARY_ICON_LABELS}
                                             onValueChange={(value) => {
                                                 if (!value) return;
                                                 const next = [...c.items];
@@ -374,10 +382,11 @@ export function BlockPropertiesForm({
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="toast">Brindis</SelectItem>
-                                                <SelectItem value="music">Música</SelectItem>
-                                                <SelectItem value="cake">Pastel</SelectItem>
-                                                <SelectItem value="party">Fiesta</SelectItem>
+                                                {Object.entries(ITINERARY_ICON_LABELS).map(([value, label]) => (
+                                                    <SelectItem key={value} value={value}>
+                                                        {label}
+                                                    </SelectItem>
+                                                ))}
                                             </SelectContent>
                                         </Select>
 
