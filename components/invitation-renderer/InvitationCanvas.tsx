@@ -6,7 +6,7 @@ import { Prisma } from "@prisma/client";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 
 import "@/app/styles/citla-legacy.css";
-import { IRenderableBlock } from "@/interfaces";
+import { IRenderableBlock, IRsvpGuest } from "@/interfaces";
 import { BLOCK_TYPE_META } from "@/lib/templates/block-defaults";
 import { DEFAULT_TIMEZONE } from "@/utils/format-date";
 import { parseTheme } from "./block-parsers";
@@ -17,6 +17,7 @@ interface InvitationCanvasProps {
     theme?: Prisma.JsonValue | Prisma.InputJsonObject;
     timezone?: string;
     mode?: "preview" | "editor";
+    rsvp?: IRsvpGuest;
     selectedBlockId?: number | null;
     selectedBlockIndex?: number | null;
     onSelectBlock?: (blockId: number) => void;
@@ -48,6 +49,7 @@ export function InvitationCanvas({
     theme,
     timezone = DEFAULT_TIMEZONE,
     mode = "preview",
+    rsvp,
     selectedBlockId = null,
     selectedBlockIndex = null,
     onSelectBlock,
@@ -235,6 +237,7 @@ export function InvitationCanvas({
                                     block={block}
                                     theme={parsedTheme}
                                     timezone={timezone}
+                                    rsvp={rsvp}
                                 />
                             </div>
                         );

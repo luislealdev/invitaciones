@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlockType } from "@prisma/client";
 
+import { getAttendanceByToken } from "@/actions/attendance";
 import { getPublicInvitationBySlug } from "@/actions/invitation";
 import { parseHeroContent } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
@@ -37,13 +38,23 @@ export async function generateMetadata({ params }: PublicInvitationPageProps): P
     };
 }
 
-export default async function PublicInvitationPage({ params }: PublicInvitationPageProps) {
-    const { slug } = await params;
-    const result = await getPublicInvitationBySlug(slug);
+export default async function PublicInvitationPage({
+    params,
+    searchParams,
+}: PublicInvitationPageProps & { searchParams: Promise<{ g?: string }> }) {
+    const [{ slug }, { g: guestToken }] = await Promise.all([params, searchParams]);
+    const [result, attendanceResult] = await Promise.all([
+        getPublicInvitationBySlug(slug),
+        guestToken ? getAttendanceByToken(guestToken) : null,
+    ]);
 
     if (!result.ok || !result.data) {
         notFound();
     }
+
+    // El token solo vale para la invitación a la que pertenece.
+    const attendance =
+        attendanceResult?.data?.invitationId === result.data.id ? attendanceResult.data : null;
 
     return (
         <main className="min-h-dvh">
@@ -51,6 +62,18 @@ export default async function PublicInvitationPage({ params }: PublicInvitationP
                 blocks={result.data.blocks}
                 theme={result.data.theme}
                 timezone={result.data.timezone}
+                rsvp={
+                    attendance
+                        ? {
+                              token: attendance.token,
+                              status: attendance.status,
+                              maxAttendees: attendance.maxAttendees,
+                              attendeeCount: attendance.attendeeCount,
+                              attendanceDeadline: attendance.attendanceDeadline,
+                              guestName: attendance.guest.name,
+                          }
+                        : undefined
+                }
             />
         </main>
     );
