@@ -16,7 +16,7 @@ import {
     Wine,
 } from "lucide-react";
 
-import { IItineraryItem, IRenderableBlock, ITemplateTheme } from "@/interfaces";
+import { IItineraryItem, IRenderableBlock, IRsvpGuest, ITemplateTheme } from "@/interfaces";
 import { DEFAULT_TIMEZONE, parseDateTimeInTimeZone } from "@/utils/format-date";
 import {
     parseAttendanceContent,
@@ -30,11 +30,14 @@ import {
     parseLocationContent,
     parseTextContent,
 } from "./block-parsers";
+import { RsvpForm } from "./RsvpForm";
 
 interface BlockRendererProps {
     block: IRenderableBlock;
     theme: ITemplateTheme;
     timezone?: string;
+    // Solo en la invitación pública abierta desde el enlace personal del invitado.
+    rsvp?: IRsvpGuest;
 }
 
 interface ThemeVisualTokens {
@@ -279,6 +282,7 @@ export function BlockRenderer({
     block,
     theme,
     timezone = DEFAULT_TIMEZONE,
+    rsvp,
 }: BlockRendererProps) {
     const tokens = getThemeTokens(theme);
 
@@ -700,10 +704,14 @@ export function BlockRenderer({
                         {c.eventSummary && (
                             <p className="text-xs opacity-80 mt-2">{c.eventSummary}</p>
                         )}
-                        <div className={`mt-5 w-full py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 ${tokens.ctaButton}`}>
-                            <Link2 className="w-4 h-4" />
-                            <span>{c.ctaLabel}</span>
-                        </div>
+                        {rsvp ? (
+                            <RsvpForm rsvp={rsvp} timezone={timezone} buttonClass={tokens.ctaButton} />
+                        ) : (
+                            <div className={`mt-5 w-full py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 ${tokens.ctaButton}`}>
+                                <Link2 className="w-4 h-4" />
+                                <span>{c.ctaLabel}</span>
+                            </div>
+                        )}
                     </div>
                 </section>
             );

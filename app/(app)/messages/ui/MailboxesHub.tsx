@@ -223,7 +223,7 @@ export function MailboxesHub({
                                         <span>
                                             Evento:{" "}
                                             <strong className="font-medium text-foreground">
-                                                {formatDate(invitation.eventDate)}
+                                                {formatDate(invitation.eventDate, invitation.timezone)}
                                             </strong>
                                         </span>
                                     </div>

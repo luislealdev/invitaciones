@@ -45,7 +45,7 @@ import {
     INVITATION_STATUS_LABELS,
 } from "@/lib/templates/event-labels";
 import { MessageFormData, messageSchema } from "@/schema/message.schema";
-import { formatDate, formatTime } from "@/utils/format-date";
+import { DEFAULT_TIMEZONE, formatDate, formatTime } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
 import { parseTheme } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
@@ -619,7 +619,7 @@ export function InvitationMessagesClient({
                         {data.map((msg, index) => {
                             const colorClass =
                                 tokens.cardColors[index % tokens.cardColors.length];
-                            const formattedDate = formatDate(msg.createdAt);
+                            const formattedDate = formatDate(msg.createdAt, DEFAULT_TIMEZONE);
                             const formattedTime = formatTime(msg.createdAt);
                             const attendanceInfo = msg.attendance
                                 ? ATTENDANCE_LABELS[msg.attendance.status]

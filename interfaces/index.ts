@@ -1,3 +1,4 @@
+export * from "./attendance.interface";
 export * from "./block-content.interface";
 export * from "./invitation.interface";
 export * from "./message.interface";

@@ -211,13 +211,16 @@ const months = [
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
 ];
 
-export const formatDate = (date?: Date | string | null) => {
+// Sin zona: fecha de calendario (día UTC). Con zona: día local de un instante, p. ej. cuándo se envió algo.
+export const formatDate = (date?: Date | string | null, timeZone?: string) => {
     if (!date) return '-';
     const d = new Date(date);
     if (Number.isNaN(d.getTime())) return '-';
 
-    const isoString = d.toISOString();
-    const [year, month, day] = isoString.split('T')[0].split('-');
+    const isoDate = timeZone
+        ? new Intl.DateTimeFormat('en-CA', { timeZone: getSafeTimeZone(timeZone) }).format(d)
+        : d.toISOString().split('T')[0];
+    const [year, month, day] = isoDate.split('-');
 
     const formatted = `${day.padStart(2, '0')} ${months[parseInt(month) - 1]} ${year}`;
     return formatted;
@@ -267,6 +270,28 @@ export const formatDateTimeLocalInTimeZone = (
     if (hour === '24') hour = '00';
 
     return `${year}-${month}-${day}T${hour}:${minute}`;
+};
+
+// Fecha y hora legibles en la zona del evento, p. ej. "sábado, 19 de diciembre de 2026, 20:00 hrs".
+// Formato de 24 h: "p.m." chocaría con el punto final de los mensajes ("…el {fecha}.").
+export const formatEventDateTime = (
+    date: Date | string | null | undefined,
+    timeZone: string = DEFAULT_TIMEZONE
+): string => {
+    if (!date) return '';
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return '';
+
+    const zone = getSafeTimeZone(timeZone);
+    const day = new Intl.DateTimeFormat('es-MX', { timeZone: zone, dateStyle: 'full' }).format(d);
+    const time = new Intl.DateTimeFormat('es-MX', {
+        timeZone: zone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).format(d);
+
+    return `${day}, ${time} hrs`;
 };
 
 export const formatInMexicoCity = (date: Date | string | null | undefined): string => {

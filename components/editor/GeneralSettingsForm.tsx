@@ -110,6 +110,7 @@ export function GeneralSettingsForm({
                     <Label className="text-xs">Tipo de evento</Label>
                     <Select
                         value={eventType}
+                        items={EVENT_TYPE_OPTIONS}
                         onValueChange={(value) => {
                             if (value) {
                                 onChangeField("eventType", value as EventType);
@@ -135,6 +136,7 @@ export function GeneralSettingsForm({
                             <Label className="text-xs">Estado</Label>
                             <Select
                                 value={status}
+                                items={INVITATION_STATUS_LABELS}
                                 onValueChange={(value) => {
                                     if (value) {
                                         onChangeField("status", value as InvitationStatus);
@@ -172,6 +174,7 @@ export function GeneralSettingsForm({
                             <Label className="text-xs">Zona horaria</Label>
                             <Select
                                 value={timezone}
+                                items={TIMEZONE_OPTIONS}
                                 onValueChange={(value) => {
                                     if (value) {
                                         onChangeField("timezone", String(value));
@@ -282,6 +285,7 @@ export function GeneralSettingsForm({
                     <Label className="text-xs">Fuente de títulos</Label>
                     <Select
                         value={theme.fontDisplay || "Outfit"}
+                        items={FONT_DISPLAY_OPTIONS}
                         onValueChange={(value) => {
                             if (value) {
                                 onChangeTheme({

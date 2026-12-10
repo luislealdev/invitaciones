@@ -19,6 +19,7 @@ import {
     Plus,
     Search,
     Smartphone,
+    Users,
 } from "lucide-react";
 
 import { deleteInvitation } from "@/actions/invitation";
@@ -186,6 +187,7 @@ export function InvitationsList({
                 <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-3">
                     <Select
                         value={status || "ALL"}
+                        items={{ ALL: "Todos los estados", ...INVITATION_STATUS_LABELS }}
                         onValueChange={(value) => {
                             if (value !== null) {
                                 handleStatusChange(String(value));
@@ -269,7 +271,18 @@ export function InvitationsList({
                                     {invitation.name}
                                 </CardTitle>
                                 <CardDescription className="text-xs truncate">
-                                    /{invitation.slug}
+                                    {invitation.status === InvitationStatus.PUBLISHED ? (
+                                        <Link
+                                            href={`/${invitation.slug}`}
+                                            target="_blank"
+                                            className="underline-offset-2 hover:text-foreground hover:underline"
+                                            title="Abrir invitación pública"
+                                        >
+                                            /{invitation.slug}
+                                        </Link>
+                                    ) : (
+                                        `/${invitation.slug}`
+                                    )}
                                 </CardDescription>
                             </CardHeader>
 
@@ -279,7 +292,7 @@ export function InvitationsList({
                                     <span>
                                         Fecha del evento:{" "}
                                         <strong className="font-medium text-foreground">
-                                            {formatDate(invitation.eventDate)}
+                                            {formatDate(invitation.eventDate, invitation.timezone)}
                                         </strong>
                                     </span>
                                 </div>
@@ -313,6 +326,16 @@ export function InvitationsList({
                                 >
                                     <MessageSquare className="size-3.5" />
                                     <span>Buzón</span>
+                                </Button>
+                                <Button
+                                    render={<Link href={`/invitations/${invitation.id}/guests`} />}
+                                    variant="outline"
+                                    size="sm"
+                                    className="gap-1 cursor-pointer"
+                                    title="Lista de invitados"
+                                >
+                                    <Users className="size-3.5" />
+                                    <span>Invitados</span>
                                 </Button>
                                 <Button
                                     render={<Link href={`/editor/${invitation.id}`} />}

@@ -10,6 +10,7 @@ import {
     Link2,
     LogOut,
     Menu,
+    MessageCircle,
     MessageSquareHeart,
 } from "lucide-react";
 
@@ -45,6 +46,11 @@ const NAV_ITEMS = [
         href: "/messages",
         label: "Buzón",
         icon: MessageSquareHeart,
+    },
+    {
+        href: "/whatsapp",
+        label: "Mi WhatsApp",
+        icon: MessageCircle,
     },
 ];
 
