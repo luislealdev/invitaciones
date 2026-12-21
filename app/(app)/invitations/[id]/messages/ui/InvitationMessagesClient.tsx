@@ -16,7 +16,6 @@ import {
     Copy,
     Eye,
     Heart,
-    Link2,
     Loader2,
     MessageSquare,
     Monitor,
@@ -30,7 +29,6 @@ import {
 
 import "@/app/styles/citla-legacy.css";
 import {
-    assignUnassignedMessagesToInvitation,
     createUpdateMessage,
     deleteMessage,
 } from "@/actions/message";
@@ -67,7 +65,6 @@ import { Textarea } from "@/components/ui/textarea";
 interface InvitationMessagesClientProps
     extends PaginatedComponentProps<IMessageExtended> {
     invitation: IInvitationExtended;
-    unassignedCount?: number;
 }
 
 interface MailboxVisualTokens {
@@ -231,8 +228,6 @@ export function InvitationMessagesClient({
     page = 1,
     take = 24,
     search = "",
-    isAdmin = false,
-    unassignedCount = 0,
 }: InvitationMessagesClientProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -258,9 +253,6 @@ export function InvitationMessagesClient({
 
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewViewport, setPreviewViewport] = useState<"mobile" | "desktop">("mobile");
-
-    const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
-    const [isAssigning, setIsAssigning] = useState(false);
 
     const {
         register,
@@ -401,25 +393,6 @@ export function InvitationMessagesClient({
         }
     };
 
-    const handleAssignUnassigned = async () => {
-        if (isAssigning) return;
-        setIsAssigning(true);
-
-        try {
-            const res = await assignUnassignedMessagesToInvitation(invitation.id);
-            if (!res.ok) {
-                toast.error(res.message);
-                return;
-            }
-            toast.success(res.message);
-            setIsAssignDialogOpen(false);
-        } catch {
-            toast.error("No se pudieron vincular los mensajes previos");
-        } finally {
-            setIsAssigning(false);
-        }
-    };
-
     return (
         <div
             className={`relative flex-1 w-full overflow-hidden flex flex-col items-center justify-start py-6 sm:py-8 px-4 sm:px-6 ${tokens.wrapperBg}`}
@@ -510,33 +483,6 @@ export function InvitationMessagesClient({
                         </Button>
                     </div>
                 </div>
-
-                {/* Banner temporal ADMIN para vincular mensajes previos sin invitationId */}
-                {isAdmin && unassignedCount > 0 && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-sm text-foreground">
-                        <div className="flex items-start gap-2.5 text-xs">
-                            <Link2 className="size-4 shrink-0 mt-0.5 text-primary" />
-                            <div>
-                                <p className="font-semibold">
-                                    Hay {unassignedCount} mensaje{unassignedCount === 1 ? "" : "s"} previos sin invitación vinculada
-                                </p>
-                                <p className="text-muted-foreground mt-0.5">
-                                    Puedes asociarlos de forma permanente a esta invitación para gestionarlos aquí.
-                                </p>
-                            </div>
-                        </div>
-
-                        <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => setIsAssignDialogOpen(true)}
-                            className="gap-1.5 shrink-0 cursor-pointer"
-                        >
-                            <Link2 className="size-3.5 text-brand-1" />
-                            <span>Vincular a esta invitación</span>
-                        </Button>
-                    </div>
-                )}
 
                 {/* Hero Header */}
                 <div className="text-center space-y-2 pt-2">
@@ -902,48 +848,6 @@ export function InvitationMessagesClient({
                             </DialogFooter>
                         </>
                     )}
-                </DialogContent>
-            </Dialog>
-
-            {/* Modal Confirmar Vinculación (Solo ADMIN) */}
-            <Dialog
-                open={isAssignDialogOpen}
-                onOpenChange={(open) => {
-                    if (!open && !isAssigning) setIsAssignDialogOpen(false);
-                }}
-            >
-                <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-sm bg-card">
-                    <DialogHeader>
-                        <DialogTitle>Vincular mensajes previos</DialogTitle>
-                        <DialogDescription>
-                            Se asignarán los {unassignedCount} mensaje
-                            {unassignedCount === 1 ? "" : "s"} sin invitación a{" "}
-                            <span className="font-semibold text-foreground">
-                                {invitation.name}
-                            </span>
-                            . Esta acción solo se puede realizar una vez por esos mensajes.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isAssigning}
-                            onClick={() => setIsAssignDialogOpen(false)}
-                            className="w-full sm:w-auto cursor-pointer"
-                        >
-                            Cancelar
-                        </Button>
-                        <Button
-                            type="button"
-                            disabled={isAssigning}
-                            onClick={handleAssignUnassigned}
-                            className="w-full sm:w-auto gap-1.5 cursor-pointer"
-                        >
-                            {isAssigning && <Loader2 className="size-3.5 animate-spin" />}
-                            <span>Vincular mensajes</span>
-                        </Button>
-                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

@@ -170,7 +170,7 @@ export function TemplatesCatalog({
                                 ) : (
                                     <>
                                         <Wand2 className="size-4" />
-                                        <span>Cargar plantilla inicial (Citla)</span>
+                                        <span>Cargar plantilla inicial</span>
                                     </>
                                 )}
                             </Button>
@@ -255,7 +255,7 @@ export function TemplatesCatalog({
                                 {search || (eventType && eventType !== "ALL")
                                     ? "Prueba limpiar tu búsqueda o seleccionar otro tipo de evento."
                                     : isAdmin
-                                        ? "Carga la plantilla base de Citla para habilitar el catálogo inmediatamente."
+                                        ? "Carga la plantilla inicial para habilitar el catálogo inmediatamente."
                                         : "Un administrador debe habilitar las plantillas iniciales."}
                             </p>
                         </div>
@@ -272,7 +272,7 @@ export function TemplatesCatalog({
                                 ) : (
                                     <Wand2 className="size-4 text-brand-1" />
                                 )}
-                                <span>Cargar plantilla inicial (Citla)</span>
+                                <span>Cargar plantilla inicial</span>
                             </Button>
                         )}
                     </CardContent>

@@ -572,7 +572,7 @@ export function BlockPropertiesForm({
                                         updateGallery(c.eyebrow, c.title, [
                                             ...c.items,
                                             {
-                                                imageUrl: "/img/citla.PNG",
+                                                imageUrl: "/placeholder.jpg",
                                                 caption: "Recuerdo especial",
                                                 rotation: c.items.length % 2 === 0 ? -2 : 2,
                                             },

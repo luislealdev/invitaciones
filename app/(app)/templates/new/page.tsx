@@ -39,7 +39,7 @@ export default async function NewTemplatePage() {
                     eventType: EventType.BIRTHDAY,
                     theme: invittaTheme,
                     description: "Plantilla personalizable lista para tus invitados.",
-                    previewUrl: "/img/citla.PNG",
+                    previewUrl: "",
                     isActive: true,
                     blocks: [
                         {

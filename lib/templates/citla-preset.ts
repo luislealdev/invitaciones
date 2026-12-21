@@ -8,10 +8,8 @@ export interface LocalAssetItem {
 }
 
 export const LOCAL_IMAGE_ASSETS: LocalAssetItem[] = [
-    { label: "Foto principal Citla", url: "/img/citla.PNG" },
     { label: "Letrero globos Birthday", url: "/img/birthday.png" },
     { label: "Banderillas superiores", url: "/img/up.png" },
-    { label: "Norteño / Recuerdo", url: "/img/norte-bbs.jpeg" },
     { label: "Estrella 1", url: "/img/star-1.png" },
     { label: "Estrella 2", url: "/img/star2.png" },
     { label: "Estrella 3", url: "/img/star3.png" },
@@ -42,11 +40,11 @@ export interface TemplatePresetDefinition {
 }
 
 export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
-    name: "Cumpleaños Citla • Edición Papel",
+    name: "Cumpleaños • Edición Papel",
     slug: CITLA_TEMPLATE_SLUG,
     description:
         "Plantilla estética estilo papel arrugado con globos plateados, itinerario en vivo, polaroids con washi tape, ubicación y confirmación RSVP.",
-    previewUrl: "/img/citla.PNG",
+    previewUrl: "/img/birthday.png",
     eventType: EventType.BIRTHDAY,
     theme: {
         preset: "citla",
@@ -67,13 +65,13 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
             isVisible: true,
             styles: {},
             content: {
-                badge: "CITLA • B-DAY EDITION",
-                edition: "VOL. 23",
+                badge: "B-DAY EDITION",
+                edition: "EDICIÓN ESPECIAL",
                 title: "24 de Octubre",
                 subtitle: "Desliza para ver la experiencia",
                 dateLabel: "24 de Octubre",
                 timeLabel: "Sábado • 17:00 hrs (5:00 PM)",
-                heroImageUrl: "/img/citla.PNG",
+                heroImageUrl: "/placeholder.jpg",
                 overlayImageUrl: "/img/birthday.png",
                 primaryCtaLabel: "Confirmar Asistencia",
                 secondaryCtaLabel: "Ver Ubicación",
@@ -105,7 +103,7 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
                         time: "17:00 HRS (5:00 PM)",
                         title: "Llegada & Bienvenida",
                         description:
-                            "Empieza el festejo, asignación de lugares, botana y los primeros brindis con Citla.",
+                            "Empieza el festejo, asignación de lugares, botana y los primeros brindis.",
                         highlight: false,
                         iconType: "toast",
                     },
@@ -122,7 +120,7 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
                         time: "21:00 HRS (9:00 PM)",
                         title: "El Pastel & Mañanitas",
                         description:
-                            "Momento de cantar las mañanitas, apagar las velitas de los 23 con Citla y comer pastel.",
+                            "Momento de cantar las mañanitas, apagar las velitas y partir el pastel.",
                         highlight: false,
                         iconType: "cake",
                     },
@@ -175,16 +173,16 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
             styles: {},
             content: {
                 eyebrow: "Momentos & Recuerdos",
-                title: "Capítulo 23 de Citla",
+                title: "Momentos Especiales",
                 items: [
                     {
-                        imageUrl: "/img/citla.PNG",
-                        caption: "Citla • Edición 23 🤍",
+                        imageUrl: "/placeholder.jpg",
+                        caption: "Un momento inolvidable",
                         rotation: -2,
                     },
                     {
-                        imageUrl: "/img/norte-bbs.jpeg",
-                        caption: "Sábado 24 de Octubre ✨",
+                        imageUrl: "/placeholder.jpg",
+                        caption: "Listos para celebrar ✨",
                         rotation: 3,
                     },
                 ],
@@ -213,11 +211,11 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
             content: {
                 eyebrow: "Lugar del Festejo",
                 title: "Ubicación & Acceso",
-                address: "Priv. Misión de Santa Ana, fracc La Misión",
-                mapLabel: "🎉 Fiesta #23 Citla • Abrir Mapa",
-                mapsUrl: "https://maps.app.goo.gl/F9DQ2ToXdvTYGsKD8",
-                wazeUrl: "https://waze.com/ul?ll=20.5479147,-100.8321122&navigate=yes",
-                note: "Al estar fuera de la privada: Mándame un mensaje a mi o a alguien de los invitados.",
+                address: "Salón Jardín Las Flores, Col. Centro",
+                mapLabel: "🎉 Fiesta de Cumpleaños • Abrir Mapa",
+                mapsUrl: "https://maps.google.com",
+                wazeUrl: "https://waze.com",
+                note: "Estacionamiento disponible en la entrada principal.",
             },
         },
         {
@@ -240,7 +238,7 @@ export const CITLA_TEMPLATE_PRESET: TemplatePresetDefinition = {
             isVisible: true,
             styles: {},
             content: {
-                text: "Con mucho cariño para celebrar los 23 de Citla ✨",
+                text: "Con mucho cariño para celebrar este gran día ✨",
             },
         },
     ],

@@ -141,7 +141,7 @@ export function AssetPicker({
                     placeholder={
                         placeholder ||
                         (isImage
-                            ? "/img/citla.PNG o https://..."
+                            ? "https://... o sube una imagen"
                             : "/songs/beso.mp3 o https://...")
                     }
                     aria-invalid={!urlCheck.success}

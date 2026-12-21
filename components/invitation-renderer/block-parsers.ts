@@ -74,7 +74,7 @@ export const parseHeroContent = (content: AnyJsonInput): IHeroBlockContent => {
         subtitle: getString(rec, "subtitle", "Desliza para ver los detalles"),
         dateLabel: getString(rec, "dateLabel", "24 de Octubre"),
         timeLabel: getString(rec, "timeLabel", "Sábado • 17:00 hrs"),
-        heroImageUrl: getString(rec, "heroImageUrl", "/img/citla.PNG"),
+        heroImageUrl: getString(rec, "heroImageUrl", "/placeholder.jpg"),
         overlayImageUrl: getString(rec, "overlayImageUrl", "/img/birthday.png"),
         primaryCtaLabel: getString(rec, "primaryCtaLabel", "Confirmar Asistencia"),
         secondaryCtaLabel: getString(rec, "secondaryCtaLabel", "Ver Ubicación"),
@@ -171,7 +171,7 @@ export const parseGalleryContent = (
             if (isJsonRecord(entry)) {
                 const rawRotation = entry.rotation;
                 items.push({
-                    imageUrl: getString(entry, "imageUrl", "/img/citla.PNG"),
+                    imageUrl: getString(entry, "imageUrl", "/placeholder.jpg"),
                     caption: getString(entry, "caption", ""),
                     rotation: typeof rawRotation === "number" ? rawRotation : 0,
                 });

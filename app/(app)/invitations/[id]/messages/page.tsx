@@ -3,10 +3,7 @@ import { Role } from "@prisma/client";
 
 import { auth } from "@/auth.config";
 import { getInvitationById } from "@/actions/invitation";
-import {
-    getPaginatedMessages,
-    getUnassignedMessagesCount,
-} from "@/actions/message";
+import { getPaginatedMessages } from "@/actions/message";
 import {
     IInvitationExtended,
     IMessageExtended,
@@ -41,7 +38,7 @@ export default async function InvitationMessagesPage(props: {
     const search = searchParams.search || "";
     const isAdmin = session.user.role === Role.ADMIN;
 
-    const [invitationResult, messagesResult, unassignedResult] = await Promise.all([
+    const [invitationResult, messagesResult] = await Promise.all([
         getInvitationById(numericId),
         getPaginatedMessages({
             page,
@@ -49,7 +46,6 @@ export default async function InvitationMessagesPage(props: {
             search,
             invitationId: numericId,
         }),
-        isAdmin ? getUnassignedMessagesCount() : Promise.resolve({ ok: true, count: 0 }),
     ]);
 
     if (!invitationResult.ok || !invitationResult.data) {
@@ -71,7 +67,6 @@ export default async function InvitationMessagesPage(props: {
                 take={take}
                 search={search}
                 isAdmin={isAdmin}
-                unassignedCount={unassignedResult.count || 0}
             />
         </div>
     );

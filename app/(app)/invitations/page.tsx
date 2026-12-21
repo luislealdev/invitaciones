@@ -35,11 +35,14 @@ export default async function InvitationsPage(props: {
         ? searchParams.status
         : undefined;
 
+    const sessionUserId = Number(session.user.id);
+
     const { data, total, totalPages } = await getPaginatedInvitations({
         page,
         take,
         search,
         status: statusFilter,
+        userId: Number.isInteger(sessionUserId) && sessionUserId > 0 ? sessionUserId : undefined,
     });
 
     return (

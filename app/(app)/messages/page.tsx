@@ -3,7 +3,6 @@ import { Role } from "@prisma/client";
 
 import { auth } from "@/auth.config";
 import { getPaginatedInvitations } from "@/actions/invitation";
-import { getUnassignedMessagesCount } from "@/actions/message";
 import { IInvitationExtended, ISearchParams } from "@/interfaces";
 import { WorkspaceHeader } from "@/components/saas/WorkspaceHeader";
 import { MailboxesHub } from "./ui/MailboxesHub";
@@ -29,15 +28,12 @@ export default async function MessagesHubPage(props: {
     const sessionUserId = Number(session.user.id);
     const isAdmin = session.user.role === Role.ADMIN;
 
-    const [invitationsResult, unassignedResult] = await Promise.all([
-        getPaginatedInvitations({
-            page,
-            take,
-            search,
-            userId: Number.isInteger(sessionUserId) && sessionUserId > 0 ? sessionUserId : undefined,
-        }),
-        isAdmin ? getUnassignedMessagesCount() : Promise.resolve({ ok: true, count: 0 }),
-    ]);
+    const invitationsResult = await getPaginatedInvitations({
+        page,
+        take,
+        search,
+        userId: Number.isInteger(sessionUserId) && sessionUserId > 0 ? sessionUserId : undefined,
+    });
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -53,7 +49,6 @@ export default async function MessagesHubPage(props: {
                 take={take}
                 search={search}
                 isAdmin={isAdmin}
-                unassignedCount={unassignedResult.count || 0}
             />
         </div>
     );

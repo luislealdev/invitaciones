@@ -8,7 +8,6 @@ import {
     Calendar,
     ChevronLeft,
     ChevronRight,
-    Info,
     MessageSquare,
     MessageSquareHeart,
     Pencil,
@@ -37,9 +36,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-interface MailboxesHubProps extends PaginatedComponentProps<IInvitationExtended> {
-    unassignedCount?: number;
-}
+interface MailboxesHubProps extends PaginatedComponentProps<IInvitationExtended> {}
 
 export function MailboxesHub({
     data,
@@ -48,8 +45,6 @@ export function MailboxesHub({
     page = 1,
     take = 12,
     search = "",
-    isAdmin = false,
-    unassignedCount = 0,
 }: MailboxesHubProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -111,19 +106,6 @@ export function MailboxesHub({
                     <span>Ver mis invitaciones</span>
                 </Button>
             </div>
-
-            {isAdmin && unassignedCount > 0 && (
-                <div className="flex items-start gap-3 rounded-xl border border-border bg-brand-2/35 p-4 text-xs text-foreground">
-                    <Info className="size-4 shrink-0 mt-0.5" />
-                    <p className="leading-relaxed">
-                        Tienes{" "}
-                        <strong>
-                            {unassignedCount} mensaje{unassignedCount === 1 ? "" : "s"}
-                        </strong>{" "}
-                        previos sin invitación asignada. Abre el buzón de la invitación correspondiente para vincularlos desde el botón de administrador.
-                    </p>
-                </div>
-            )}
 
             {/* Buscador */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
