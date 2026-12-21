@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Role } from "@prisma/client";
 import {
     FolderHeart,
     LayoutTemplate,
-    Link2,
+    Loader2,
     LogOut,
     Menu,
     MessageCircle,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { logout } from "@/actions/auth";
+import { BrandLogo } from "./BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +66,31 @@ const isNavItemActive = (pathname: string, href: string): boolean => {
     return pathname.startsWith(href);
 };
 
+interface LogoutSubmitButtonProps {
+    fullWidth?: boolean;
+}
+
+function LogoutSubmitButton({ fullWidth = false }: LogoutSubmitButtonProps) {
+    const { pending } = useFormStatus();
+
+    return (
+        <Button
+            type="submit"
+            variant="outline"
+            size={fullWidth ? "default" : "sm"}
+            disabled={pending}
+            className={fullWidth ? "w-full gap-2 cursor-pointer" : "gap-1.5 cursor-pointer"}
+        >
+            {pending ? (
+                <Loader2 className={fullWidth ? "size-4 animate-spin" : "size-3.5 animate-spin"} />
+            ) : (
+                <LogOut className={fullWidth ? "size-4" : "size-3.5"} />
+            )}
+            <span>{pending ? "Saliendo…" : "Salir"}</span>
+        </Button>
+    );
+}
+
 export function WorkspaceHeader({ userName, userRole }: WorkspaceHeaderProps) {
     const pathname = usePathname();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,9 +101,7 @@ export function WorkspaceHeader({ userName, userRole }: WorkspaceHeaderProps) {
             <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
                 <div className="flex items-center gap-6 min-w-0">
                     <Link href="/templates" className="flex items-center gap-2 shrink-0">
-                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                            <Link2 className="size-4 text-brand-1" />
-                        </div>
+                        <BrandLogo size={32} className="size-8" priority />
                         <span className="text-lg font-bold tracking-tight text-foreground">
                             Invitta.Link
                         </span>
@@ -118,15 +143,7 @@ export function WorkspaceHeader({ userName, userRole }: WorkspaceHeaderProps) {
                     </div>
 
                     <form action={logout}>
-                        <Button
-                            type="submit"
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5 cursor-pointer"
-                        >
-                            <LogOut className="size-3.5" />
-                            <span>Salir</span>
-                        </Button>
+                        <LogoutSubmitButton />
                     </form>
                 </div>
 
@@ -149,9 +166,7 @@ export function WorkspaceHeader({ userName, userRole }: WorkspaceHeaderProps) {
                 <SheetContent side="right" className="w-[280px] sm:w-[320px] p-0 flex flex-col">
                     <SheetHeader className="border-b border-border bg-brand-5/60 px-4 py-4 pr-12">
                         <div className="flex items-center gap-2">
-                            <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                                <Link2 className="size-3.5 text-brand-1" />
-                            </div>
+                            <BrandLogo size={28} className="size-7" />
                             <SheetTitle className="text-base font-bold">Invitta.Link</SheetTitle>
                         </div>
                         <SheetDescription className="flex items-center gap-2 pt-1 text-xs">
@@ -188,14 +203,7 @@ export function WorkspaceHeader({ userName, userRole }: WorkspaceHeaderProps) {
 
                     <SheetFooter className="border-t border-border bg-brand-5/40 p-4">
                         <form action={logout} className="w-full">
-                            <Button
-                                type="submit"
-                                variant="outline"
-                                className="w-full gap-2 cursor-pointer"
-                            >
-                                <LogOut className="size-4" />
-                                <span>Salir</span>
-                            </Button>
+                            <LogoutSubmitButton fullWidth />
                         </form>
                     </SheetFooter>
                 </SheetContent>

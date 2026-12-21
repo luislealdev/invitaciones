@@ -12,6 +12,7 @@ import {
     sendWhatsAppTest,
     startWhatsAppSession,
 } from "@/actions/whatsapp";
+import { WhatsAppQrPlaceholder } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -171,9 +172,7 @@ export function WhatsAppConnectClient({ initialStatus }: WhatsAppConnectClientPr
                                     className="rounded-xl border border-border bg-white p-2"
                                 />
                             ) : (
-                                <div className="flex size-64 items-center justify-center rounded-xl border border-dashed border-border">
-                                    <Loader2 className="size-6 animate-spin text-muted-foreground" />
-                                </div>
+                                <WhatsAppQrPlaceholder />
                             )}
                             <p className="text-xs text-muted-foreground">
                                 El código se actualiza solo. Esta página detecta cuando termines de escanear.

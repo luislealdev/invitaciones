@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { login, registerUser } from "@/actions/auth";
+import { BrandLogo } from "@/components/saas/BrandLogo";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -129,9 +130,7 @@ export default function AuthForm() {
 
                 <div className="relative z-10 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                        <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                            <Link2 className="size-4 text-brand-1" />
-                        </div>
+                        <BrandLogo size={36} className="size-9" priority />
                         <div>
                             <span className="text-xl font-bold tracking-tight">Invitta</span>
                             <span className="text-xl font-bold tracking-tight text-primary/70">.Link</span>
@@ -182,9 +181,7 @@ export default function AuthForm() {
                     {/* Header móvil */}
                     <div className="flex flex-col items-center text-center lg:hidden space-y-2">
                         <div className="flex items-center gap-2">
-                            <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                                <Link2 className="size-4 text-brand-1" />
-                            </div>
+                            <BrandLogo size={36} className="size-9" priority />
                             <span className="text-2xl font-bold tracking-tight">Invitta.Link</span>
                         </div>
                         <p className="text-xs text-muted-foreground">

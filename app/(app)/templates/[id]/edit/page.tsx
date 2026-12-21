@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 
 import { auth } from "@/auth.config";
@@ -8,8 +7,6 @@ import { parseTheme } from "@/components/invitation-renderer/block-parsers";
 import { CanvaEditor } from "@/components/editor/CanvaEditor";
 import { jsonValueToInputObject } from "@/components/editor/editor-types";
 import { WorkspaceHeader } from "@/components/saas/WorkspaceHeader";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -27,32 +24,14 @@ export default async function EditTemplatePage(props: {
 
     const { id } = await props.params;
     const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+        notFound();
+    }
+
     const result = await getTemplateById(numericId);
 
     if (!result.ok || !result.data) {
-        return (
-            <div className="min-h-screen bg-background text-foreground">
-                <WorkspaceHeader
-                    userName={session.user.name || session.user.email || "Usuario"}
-                    userRole={session.user.role}
-                />
-                <div className="mx-auto max-w-2xl px-4 py-12">
-                    <Card className="border-dashed text-center py-10">
-                        <CardContent className="space-y-4">
-                            <h1 className="text-xl font-bold">Plantilla no disponible</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {result.message || "No fue posible cargar la plantilla solicitada."}
-                            </p>
-                            <div className="flex flex-wrap items-center justify-center gap-3">
-                                <Button render={<Link href="/templates" />}>
-                                    Volver al Catálogo
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        );
+        notFound();
     }
 
     const template = result.data;

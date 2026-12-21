@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { InvitationStatus } from "@prisma/client";
@@ -31,6 +31,7 @@ import {
 import { formatDate } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,6 +77,7 @@ export function InvitationsList({
     const searchParams = useSearchParams();
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
     const [previewInvitation, setPreviewInvitation] = useState<IInvitationExtended | null>(
         null
     );
@@ -85,38 +87,44 @@ export function InvitationsList({
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handleStatusChange = (value: string) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                status: value,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    status: value,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -214,7 +222,10 @@ export function InvitationsList({
                 </div>
             </div>
 
+            <FilterTransitionBar isPending={isPending} label="Actualizando invitaciones…" />
+
             {/* Lista / Estado vacío */}
+            <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
             {data.length === 0 ? (
                 <Card className="border-dashed bg-card/80 py-12 text-center">
                     <CardContent className="flex flex-col items-center justify-center space-y-3">
@@ -361,6 +372,7 @@ export function InvitationsList({
                     ))}
                 </div>
             )}
+            </div>
 
             {/* Paginación */}
             {totalPages > 1 && (
@@ -373,7 +385,7 @@ export function InvitationsList({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isPending}
                             onClick={() => handlePageChange(page - 1)}
                             className="gap-1 cursor-pointer"
                         >
@@ -384,7 +396,7 @@ export function InvitationsList({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page >= totalPages}
+                            disabled={page >= totalPages || isPending}
                             onClick={() => handlePageChange(page + 1)}
                             className="gap-1 cursor-pointer"
                         >

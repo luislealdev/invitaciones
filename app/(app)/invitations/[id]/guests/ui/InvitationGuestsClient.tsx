@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,6 +37,7 @@ import { GuestRow, guestRowSchema } from "@/schema/attendance.schema";
 import { DEFAULT_TIMEZONE, formatDate, formatTime } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
 import { buildGuestInvitationLink } from "@/utils/utils";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -118,6 +119,7 @@ export function InvitationGuestsClient({
     const searchParams = useSearchParams();
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [isImportOpen, setIsImportOpen] = useState(false);
     const [isSendOpen, setIsSendOpen] = useState(false);
@@ -130,7 +132,9 @@ export function InvitationGuestsClient({
     });
 
     const navigate = (newParams: Parameters<typeof updateURL>[0]["newParams"]) =>
-        updateURL({ router, pathname, searchParams, newParams, defaultTake: 20 });
+        startTransition(() => {
+            updateURL({ router, pathname, searchParams, newParams, defaultTake: 20 });
+        });
 
     const handleAddGuest = async (values: GuestRow) => {
         const result = await importGuests({ invitationId: invitation.id, guests: [values] });
@@ -274,7 +278,10 @@ export function InvitationGuestsClient({
                 </div>
             </div>
 
+            <FilterTransitionBar isPending={isPending} label="Actualizando invitados…" />
+
             {/* Lista / Estado vacío */}
+            <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
             {data.length === 0 ? (
                 <Card className="border-dashed bg-card/80 py-12 text-center">
                     <CardContent className="flex flex-col items-center justify-center space-y-3">
@@ -413,6 +420,7 @@ export function InvitationGuestsClient({
                     </div>
                 </>
             )}
+            </div>
 
             {/* Paginación */}
             {totalPages > 1 && (
@@ -425,7 +433,7 @@ export function InvitationGuestsClient({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isPending}
                             onClick={() => navigate({ page: page - 1 })}
                             className="gap-1 cursor-pointer"
                         >
@@ -436,7 +444,7 @@ export function InvitationGuestsClient({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page >= totalPages}
+                            disabled={page >= totalPages || isPending}
                             onClick={() => navigate({ page: page + 1 })}
                             className="gap-1 cursor-pointer"
                         >

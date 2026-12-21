@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AttendanceStatus, WhatsAppSessionStatus } from "@prisma/client";
 import { z } from "zod";
 
@@ -9,8 +8,6 @@ import { getInvitationById } from "@/actions/invitation";
 import { getWhatsAppStatus } from "@/actions/whatsapp";
 import { ISearchParams } from "@/interfaces";
 import { WorkspaceHeader } from "@/components/saas/WorkspaceHeader";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { InvitationGuestsClient } from "./ui/InvitationGuestsClient";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +24,9 @@ export default async function InvitationGuestsPage(props: {
     const { id } = await props.params;
     const searchParams = await props.searchParams;
     const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+        notFound();
+    }
 
     const parsedPage = searchParams.page ? parseInt(searchParams.page, 10) : 1;
     const parsedTake = searchParams.take ? parseInt(searchParams.take, 10) : 20;
@@ -50,23 +50,7 @@ export default async function InvitationGuestsPage(props: {
     );
 
     if (!invitationResult.ok || !invitationResult.data) {
-        return (
-            <div className="min-h-screen bg-background text-foreground">
-                {header}
-                <div className="mx-auto max-w-2xl px-4 py-12">
-                    <Card className="border-dashed text-center py-10">
-                        <CardContent className="space-y-4">
-                            <h1 className="text-xl font-bold">Invitados no disponibles</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {invitationResult.message ||
-                                    "No tienes permisos para ver los invitados de esta invitación."}
-                            </p>
-                            <Button render={<Link href="/invitations" />}>Mis Invitaciones</Button>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        );
+        notFound();
     }
 
     const invitation = invitationResult.data;

@@ -17,6 +17,7 @@ import {
     assetUploadSchema,
     assetUrlSchema,
 } from "@/schema/asset.schema";
+import { ProgressBar } from "@/components/saas/Loaders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -213,6 +214,17 @@ export function AssetPicker({
                           : "Subir audio desde mi dispositivo"}
                 </span>
             </Button>
+
+            {isUploading && (
+                <ProgressBar
+                    indeterminate
+                    label={
+                        isImage
+                            ? "Subiendo imagen a tu biblioteca…"
+                            : "Subiendo audio a tu biblioteca…"
+                    }
+                />
+            )}
 
             <AssetLibrary key={libraryVersion} kind={kind} value={value} onSelect={onChange} />
 

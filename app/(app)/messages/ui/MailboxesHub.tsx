@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { InvitationStatus } from "@prisma/client";
@@ -24,6 +24,7 @@ import {
 } from "@/lib/templates/event-labels";
 import { formatDate } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,28 +56,33 @@ export function MailboxesHub({
     const searchParams = useSearchParams();
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -149,7 +155,10 @@ export function MailboxesHub({
                 </span>
             </div>
 
+            <FilterTransitionBar isPending={isPending} label="Actualizando buzones…" />
+
             {/* Grid de buzones */}
+            <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
             {data.length === 0 ? (
                 <Card className="border-dashed bg-card/80 py-12 text-center">
                     <CardContent className="flex flex-col items-center justify-center space-y-3">
@@ -281,6 +290,7 @@ export function MailboxesHub({
                     })}
                 </div>
             )}
+            </div>
 
             {/* Paginación */}
             {totalPages > 1 && (
@@ -293,7 +303,7 @@ export function MailboxesHub({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isPending}
                             onClick={() => handlePageChange(page - 1)}
                             className="gap-1 cursor-pointer"
                         >
@@ -304,7 +314,7 @@ export function MailboxesHub({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page >= totalPages}
+                            disabled={page >= totalPages || isPending}
                             onClick={() => handlePageChange(page + 1)}
                             className="gap-1 cursor-pointer"
                         >

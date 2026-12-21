@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -49,6 +49,7 @@ import { DEFAULT_TIMEZONE, formatDate, formatTime } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
 import { parseTheme } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -244,6 +245,7 @@ export function InvitationMessagesClient({
     );
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
     // Modales
@@ -297,39 +299,45 @@ export function InvitationMessagesClient({
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handleClearSearch = () => {
         setSearchTerm("");
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: "",
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: "",
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -597,7 +605,10 @@ export function InvitationMessagesClient({
                     </Button>
                 </form>
 
+                <FilterTransitionBar isPending={isPending} label="Actualizando mensajes…" />
+
                 {/* Grid de mensajes */}
+                <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
                 {data.length === 0 ? (
                     <div
                         className={`p-10 rounded-3xl backdrop-blur-md border text-center space-y-3 ${tokens.emptyBox}`}
@@ -725,6 +736,7 @@ export function InvitationMessagesClient({
                         })}
                     </div>
                 )}
+                </div>
 
                 {/* Paginación en servidor */}
                 {totalPages > 1 && (
@@ -739,7 +751,7 @@ export function InvitationMessagesClient({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={page <= 1}
+                                disabled={page <= 1 || isPending}
                                 onClick={() => handlePageChange(page - 1)}
                                 className="gap-1 bg-white/90 text-neutral-800 border-neutral-300 cursor-pointer"
                             >
@@ -750,7 +762,7 @@ export function InvitationMessagesClient({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={page >= totalPages}
+                                disabled={page >= totalPages || isPending}
                                 onClick={() => handlePageChange(page + 1)}
                                 className="gap-1 bg-white/90 text-neutral-800 border-neutral-300 cursor-pointer"
                             >

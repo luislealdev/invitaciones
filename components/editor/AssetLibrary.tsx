@@ -9,6 +9,7 @@ import { FolderOpen, Loader2, Music2, X } from "lucide-react";
 import { deleteAsset, getPaginatedAssets } from "@/actions/asset";
 import { ASSET_UPLOAD_RULES, AssetKind } from "@/schema/asset.schema";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Dialog,
     DialogContent,
@@ -107,6 +108,21 @@ export function AssetLibrary({ kind, value, onSelect }: AssetLibraryProps) {
                         </p>
                     )}
 
+                    {isLoading && items.length === 0 ? (
+                        kind === "image" ? (
+                            <div className="grid grid-cols-4 gap-1.5" role="status" aria-label="Cargando imágenes">
+                                {Array.from({ length: 8 }, (_, index) => (
+                                    <Skeleton key={index} className="aspect-square w-full rounded-lg bg-brand-4/60" />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-1.5" role="status" aria-label="Cargando audios">
+                                {Array.from({ length: 3 }, (_, index) => (
+                                    <Skeleton key={index} className="h-9 w-full rounded-lg bg-brand-4/60" />
+                                ))}
+                            </div>
+                        )
+                    ) : (
                     <div className={kind === "image" ? "grid grid-cols-4 gap-1.5" : "flex flex-col gap-1.5"}>
                         {items.map((asset) => {
                             const isSelected = value === asset.url;
@@ -150,8 +166,11 @@ export function AssetLibrary({ kind, value, onSelect }: AssetLibraryProps) {
                             );
                         })}
                     </div>
+                    )}
 
-                    {isLoading && <Loader2 className="mx-auto size-4 animate-spin text-muted-foreground" />}
+                    {isLoading && items.length > 0 && (
+                        <Loader2 className="mx-auto size-4 animate-spin text-muted-foreground" />
+                    )}
 
                     {!isLoading && page < totalPages && (
                         <Button

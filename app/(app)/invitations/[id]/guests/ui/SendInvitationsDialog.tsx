@@ -19,6 +19,7 @@ import {
 import { invitationMessagesSchema } from "@/schema/invitation.schema";
 import { formatEventDateTime } from "@/utils/format-date";
 import { getAppUrl } from "@/utils/utils";
+import { ProgressBar } from "@/components/saas/Loaders";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -233,18 +234,19 @@ export function SendInvitationsDialog({
                     Solo a quienes aún no la han recibido por este medio
                 </label>
 
-                {progress && progress.total > 0 && (
-                    <div className="space-y-1" aria-live="polite">
-                        <progress
+                {progress && (
+                    progress.total === 0 ? (
+                        <ProgressBar
+                            indeterminate
+                            label="Preparando lista de destinatarios…"
+                        />
+                    ) : (
+                        <ProgressBar
                             value={progress.done}
                             max={progress.total}
-                            aria-label="Progreso del envío"
-                            className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-brand-5 [&::-webkit-progress-value]:bg-primary"
+                            label={`Enviando ${progress.done} de ${progress.total}… No cierres esta ventana.`}
                         />
-                        <p className="text-xs text-muted-foreground">
-                            Enviando {progress.done} de {progress.total}… No cierres esta ventana.
-                        </p>
-                    </div>
+                    )
                 )}
 
                 <DialogFooter>
@@ -253,7 +255,7 @@ export function SendInvitationsDialog({
                     </Button>
                     <Button type="button" disabled={!canSend} onClick={handleSend} className="gap-1.5 cursor-pointer">
                         {isSending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-                        Enviar
+                        {isSending ? "Enviando…" : "Enviar"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

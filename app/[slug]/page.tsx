@@ -7,6 +7,7 @@ import { getPublicInvitationBySlug } from "@/actions/invitation";
 import { parseHeroContent } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
 import { SoundtrackPlayer } from "@/components/invitation-renderer/SoundtrackPlayer";
+import { BrandPulseLoader } from "@/components/saas/Loaders";
 
 export const dynamic = "force-dynamic";
 
@@ -66,13 +67,13 @@ export default async function PublicInvitationPage({
                 rsvp={
                     attendance
                         ? {
-                              token: attendance.token,
-                              status: attendance.status,
-                              maxAttendees: attendance.maxAttendees,
-                              attendeeCount: attendance.attendeeCount,
-                              attendanceDeadline: attendance.attendanceDeadline,
-                              guestName: attendance.guest.name,
-                          }
+                            token: attendance.token,
+                            status: attendance.status,
+                            maxAttendees: attendance.maxAttendees,
+                            attendeeCount: attendance.attendeeCount,
+                            attendanceDeadline: attendance.attendanceDeadline,
+                            guestName: attendance.guest.name,
+                        }
                         : undefined
                 }
             />
