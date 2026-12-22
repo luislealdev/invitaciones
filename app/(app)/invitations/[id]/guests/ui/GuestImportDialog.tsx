@@ -11,6 +11,7 @@ import {
     previewFromText,
     previewFromWorksheet,
 } from "@/utils/guest-import";
+import { ProgressBar } from "@/components/saas/Loaders";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -239,6 +240,17 @@ export function GuestImportDialog({ invitationId, open, onOpenChange }: GuestImp
                             </div>
                         )}
                     </div>
+                )}
+
+                {(isReading || isImporting) && (
+                    <ProgressBar
+                        indeterminate
+                        label={
+                            isReading
+                                ? "Leyendo y validando archivo Excel…"
+                                : "Importando invitados a tu invitación…"
+                        }
+                    />
                 )}
 
                 <DialogFooter>

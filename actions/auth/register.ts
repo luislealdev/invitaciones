@@ -1,10 +1,9 @@
 "use server";
 
-import bcryptjs from "bcryptjs";
 import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
 
-import prisma from "@/lib/prisma";
+import { createUpdateUser } from "@/actions/user";
 import { signIn } from "@/auth.config";
 import { cleanPhoneNumber } from "@/utils/whatsapp";
 
@@ -53,44 +52,20 @@ export async function registerUser(input: RegisterUserInput) {
             };
         }
 
-        const existingByEmail = await prisma.user.findFirst({
-            where: { email: cleanEmail },
-            select: { id: true },
+        const created = await createUpdateUser({
+            name: cleanName,
+            email: cleanEmail,
+            phone: cleanPhone ?? undefined,
+            password: rawPassword,
+            role: Role.USER,
         });
 
-        if (existingByEmail) {
+        if (!created.ok) {
             return {
                 ok: false,
-                message: "Ya existe una cuenta registrada con este correo electrónico.",
+                message: created.message,
             };
         }
-
-        if (cleanPhone) {
-            const existingByPhone = await prisma.user.findFirst({
-                where: { phone: cleanPhone },
-                select: { id: true },
-            });
-
-            if (existingByPhone) {
-                return {
-                    ok: false,
-                    message: "Ya existe una cuenta registrada con este número de teléfono.",
-                };
-            }
-        }
-
-        const hashedPassword = await bcryptjs.hash(rawPassword, 10);
-
-        await prisma.user.create({
-            data: {
-                name: cleanName,
-                email: cleanEmail,
-                phone: cleanPhone,
-                password: hashedPassword,
-                role: Role.USER,
-                isActive: true,
-            },
-        });
 
         const signInResult = await signIn("credentials", {
             email: cleanEmail,

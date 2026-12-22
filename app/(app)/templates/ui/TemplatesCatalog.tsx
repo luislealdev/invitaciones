@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -25,6 +25,8 @@ import { CITLA_TEMPLATE_SLUG } from "@/lib/templates/citla-preset";
 import { EVENT_TYPE_LABELS, EVENT_TYPE_OPTIONS } from "@/lib/templates/event-labels";
 import { updateURL } from "@/utils/update-url";
 import { Badge } from "@/components/ui/badge";
+import { BrandLogo } from "@/components/saas/BrandLogo";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -65,6 +67,7 @@ export function TemplatesCatalog({
     const searchParams = useSearchParams();
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
     const [previewTemplate, setPreviewTemplate] = useState<ITemplateExtended | null>(null);
     const [selectedTemplate, setSelectedTemplate] = useState<ITemplateExtended | null>(null);
     const [isSeeding, setIsSeeding] = useState(false);
@@ -74,38 +77,44 @@ export function TemplatesCatalog({
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handleEventTypeChange = (value: string) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                eventType: value,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    eventType: value,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -161,7 +170,7 @@ export function TemplatesCatalog({
                                 ) : (
                                     <>
                                         <Wand2 className="size-4" />
-                                        <span>Cargar plantilla inicial (Citla)</span>
+                                        <span>Cargar plantilla inicial</span>
                                     </>
                                 )}
                             </Button>
@@ -226,7 +235,10 @@ export function TemplatesCatalog({
                 </div>
             </div>
 
+            <FilterTransitionBar isPending={isPending} label="Actualizando plantillas…" />
+
             {/* Estado vacío o Grid */}
+            <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
             {data.length === 0 ? (
                 <Card className="border-dashed bg-card/80 py-12 text-center">
                     <CardContent className="flex flex-col items-center justify-center space-y-3">
@@ -243,7 +255,7 @@ export function TemplatesCatalog({
                                 {search || (eventType && eventType !== "ALL")
                                     ? "Prueba limpiar tu búsqueda o seleccionar otro tipo de evento."
                                     : isAdmin
-                                        ? "Carga la plantilla base de Citla para habilitar el catálogo inmediatamente."
+                                        ? "Carga la plantilla inicial para habilitar el catálogo inmediatamente."
                                         : "Un administrador debe habilitar las plantillas iniciales."}
                             </p>
                         </div>
@@ -260,7 +272,7 @@ export function TemplatesCatalog({
                                 ) : (
                                     <Wand2 className="size-4 text-brand-1" />
                                 )}
-                                <span>Cargar plantilla inicial (Citla)</span>
+                                <span>Cargar plantilla inicial</span>
                             </Button>
                         )}
                     </CardContent>
@@ -283,7 +295,7 @@ export function TemplatesCatalog({
                                     />
                                 ) : (
                                     <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                                        <Link2 className="size-8" />
+                                        <BrandLogo size={48} className="size-12 opacity-85" />
                                     </div>
                                 )}
 
@@ -350,6 +362,7 @@ export function TemplatesCatalog({
                     ))}
                 </div>
             )}
+            </div>
 
             {/* Paginación */}
             {totalPages > 1 && (
@@ -362,7 +375,7 @@ export function TemplatesCatalog({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isPending}
                             onClick={() => handlePageChange(page - 1)}
                             className="gap-1 cursor-pointer"
                         >
@@ -373,7 +386,7 @@ export function TemplatesCatalog({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page >= totalPages}
+                            disabled={page >= totalPages || isPending}
                             onClick={() => handlePageChange(page + 1)}
                             className="gap-1 cursor-pointer"
                         >

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth.config";
 import { getInvitationById } from "@/actions/invitation";
@@ -8,8 +7,6 @@ import { parseTheme } from "@/components/invitation-renderer/block-parsers";
 import { CanvaEditor } from "@/components/editor/CanvaEditor";
 import { jsonValueToInputObject } from "@/components/editor/editor-types";
 import { WorkspaceHeader } from "@/components/saas/WorkspaceHeader";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -23,35 +20,14 @@ export default async function InvitationEditorPage(props: {
 
     const { id } = await props.params;
     const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+        notFound();
+    }
+
     const result = await getInvitationById(numericId);
 
     if (!result.ok || !result.data) {
-        return (
-            <div className="min-h-screen bg-background text-foreground">
-                <WorkspaceHeader
-                    userName={session.user.name || session.user.email || "Usuario"}
-                    userRole={session.user.role}
-                />
-                <div className="mx-auto max-w-2xl px-4 py-12">
-                    <Card className="border-dashed text-center py-10">
-                        <CardContent className="space-y-4">
-                            <h1 className="text-xl font-bold">Invitación no disponible</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {result.message || "No fue posible cargar la invitación solicitada."}
-                            </p>
-                            <div className="flex flex-wrap items-center justify-center gap-3">
-                                <Button render={<Link href="/invitations" />} variant="outline">
-                                    Mis Invitaciones
-                                </Button>
-                                <Button render={<Link href="/templates" />}>
-                                    Ver Plantillas
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        );
+        notFound();
     }
 
     const invitation = result.data;

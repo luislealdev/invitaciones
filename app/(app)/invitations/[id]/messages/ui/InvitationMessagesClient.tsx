@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -16,7 +16,6 @@ import {
     Copy,
     Eye,
     Heart,
-    Link2,
     Loader2,
     MessageSquare,
     Monitor,
@@ -30,7 +29,6 @@ import {
 
 import "@/app/styles/citla-legacy.css";
 import {
-    assignUnassignedMessagesToInvitation,
     createUpdateMessage,
     deleteMessage,
 } from "@/actions/message";
@@ -49,6 +47,7 @@ import { DEFAULT_TIMEZONE, formatDate, formatTime } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
 import { parseTheme } from "@/components/invitation-renderer/block-parsers";
 import { InvitationCanvas } from "@/components/invitation-renderer/InvitationCanvas";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,7 +65,6 @@ import { Textarea } from "@/components/ui/textarea";
 interface InvitationMessagesClientProps
     extends PaginatedComponentProps<IMessageExtended> {
     invitation: IInvitationExtended;
-    unassignedCount?: number;
 }
 
 interface MailboxVisualTokens {
@@ -230,8 +228,6 @@ export function InvitationMessagesClient({
     page = 1,
     take = 24,
     search = "",
-    isAdmin = false,
-    unassignedCount = 0,
 }: InvitationMessagesClientProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -244,6 +240,7 @@ export function InvitationMessagesClient({
     );
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
     // Modales
@@ -256,9 +253,6 @@ export function InvitationMessagesClient({
 
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     const [previewViewport, setPreviewViewport] = useState<"mobile" | "desktop">("mobile");
-
-    const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
-    const [isAssigning, setIsAssigning] = useState(false);
 
     const {
         register,
@@ -297,39 +291,45 @@ export function InvitationMessagesClient({
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handleClearSearch = () => {
         setSearchTerm("");
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: "",
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: "",
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -390,25 +390,6 @@ export function InvitationMessagesClient({
             toast.error("No se pudo eliminar el mensaje");
         } finally {
             setIsDeleting(false);
-        }
-    };
-
-    const handleAssignUnassigned = async () => {
-        if (isAssigning) return;
-        setIsAssigning(true);
-
-        try {
-            const res = await assignUnassignedMessagesToInvitation(invitation.id);
-            if (!res.ok) {
-                toast.error(res.message);
-                return;
-            }
-            toast.success(res.message);
-            setIsAssignDialogOpen(false);
-        } catch {
-            toast.error("No se pudieron vincular los mensajes previos");
-        } finally {
-            setIsAssigning(false);
         }
     };
 
@@ -503,33 +484,6 @@ export function InvitationMessagesClient({
                     </div>
                 </div>
 
-                {/* Banner temporal ADMIN para vincular mensajes previos sin invitationId */}
-                {isAdmin && unassignedCount > 0 && (
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-sm text-foreground">
-                        <div className="flex items-start gap-2.5 text-xs">
-                            <Link2 className="size-4 shrink-0 mt-0.5 text-primary" />
-                            <div>
-                                <p className="font-semibold">
-                                    Hay {unassignedCount} mensaje{unassignedCount === 1 ? "" : "s"} previos sin invitación vinculada
-                                </p>
-                                <p className="text-muted-foreground mt-0.5">
-                                    Puedes asociarlos de forma permanente a esta invitación para gestionarlos aquí.
-                                </p>
-                            </div>
-                        </div>
-
-                        <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => setIsAssignDialogOpen(true)}
-                            className="gap-1.5 shrink-0 cursor-pointer"
-                        >
-                            <Link2 className="size-3.5 text-brand-1" />
-                            <span>Vincular a esta invitación</span>
-                        </Button>
-                    </div>
-                )}
-
                 {/* Hero Header */}
                 <div className="text-center space-y-2 pt-2">
                     <h1
@@ -597,7 +551,10 @@ export function InvitationMessagesClient({
                     </Button>
                 </form>
 
+                <FilterTransitionBar isPending={isPending} label="Actualizando mensajes…" />
+
                 {/* Grid de mensajes */}
+                <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
                 {data.length === 0 ? (
                     <div
                         className={`p-10 rounded-3xl backdrop-blur-md border text-center space-y-3 ${tokens.emptyBox}`}
@@ -725,6 +682,7 @@ export function InvitationMessagesClient({
                         })}
                     </div>
                 )}
+                </div>
 
                 {/* Paginación en servidor */}
                 {totalPages > 1 && (
@@ -739,7 +697,7 @@ export function InvitationMessagesClient({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={page <= 1}
+                                disabled={page <= 1 || isPending}
                                 onClick={() => handlePageChange(page - 1)}
                                 className="gap-1 bg-white/90 text-neutral-800 border-neutral-300 cursor-pointer"
                             >
@@ -750,7 +708,7 @@ export function InvitationMessagesClient({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={page >= totalPages}
+                                disabled={page >= totalPages || isPending}
                                 onClick={() => handlePageChange(page + 1)}
                                 className="gap-1 bg-white/90 text-neutral-800 border-neutral-300 cursor-pointer"
                             >
@@ -890,48 +848,6 @@ export function InvitationMessagesClient({
                             </DialogFooter>
                         </>
                     )}
-                </DialogContent>
-            </Dialog>
-
-            {/* Modal Confirmar Vinculación (Solo ADMIN) */}
-            <Dialog
-                open={isAssignDialogOpen}
-                onOpenChange={(open) => {
-                    if (!open && !isAssigning) setIsAssignDialogOpen(false);
-                }}
-            >
-                <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-sm bg-card">
-                    <DialogHeader>
-                        <DialogTitle>Vincular mensajes previos</DialogTitle>
-                        <DialogDescription>
-                            Se asignarán los {unassignedCount} mensaje
-                            {unassignedCount === 1 ? "" : "s"} sin invitación a{" "}
-                            <span className="font-semibold text-foreground">
-                                {invitation.name}
-                            </span>
-                            . Esta acción solo se puede realizar una vez por esos mensajes.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isAssigning}
-                            onClick={() => setIsAssignDialogOpen(false)}
-                            className="w-full sm:w-auto cursor-pointer"
-                        >
-                            Cancelar
-                        </Button>
-                        <Button
-                            type="button"
-                            disabled={isAssigning}
-                            onClick={handleAssignUnassigned}
-                            className="w-full sm:w-auto gap-1.5 cursor-pointer"
-                        >
-                            {isAssigning && <Loader2 className="size-3.5 animate-spin" />}
-                            <span>Vincular mensajes</span>
-                        </Button>
-                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

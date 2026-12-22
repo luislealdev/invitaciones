@@ -6,6 +6,7 @@ import { getPaginatedTemplates } from "@/actions/template";
 import { ISearchParams, ITemplateExtended } from "@/interfaces";
 import { WorkspaceHeader } from "@/components/saas/WorkspaceHeader";
 import { TemplatesCatalog } from "./ui/TemplatesCatalog";
+import { BrandPulseLoader, EditorPageSkeleton } from "@/components/saas/Loaders";
 
 export const dynamic = "force-dynamic";
 

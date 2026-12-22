@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { InvitationStatus } from "@prisma/client";
@@ -8,7 +8,6 @@ import {
     Calendar,
     ChevronLeft,
     ChevronRight,
-    Info,
     MessageSquare,
     MessageSquareHeart,
     Pencil,
@@ -24,6 +23,7 @@ import {
 } from "@/lib/templates/event-labels";
 import { formatDate } from "@/utils/format-date";
 import { updateURL } from "@/utils/update-url";
+import { FilterTransitionBar } from "@/components/saas/Loaders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,9 +36,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-interface MailboxesHubProps extends PaginatedComponentProps<IInvitationExtended> {
-    unassignedCount?: number;
-}
+interface MailboxesHubProps extends PaginatedComponentProps<IInvitationExtended> {}
 
 export function MailboxesHub({
     data,
@@ -47,36 +45,39 @@ export function MailboxesHub({
     page = 1,
     take = 12,
     search = "",
-    isAdmin = false,
-    unassignedCount = 0,
 }: MailboxesHubProps) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
     const [searchTerm, setSearchTerm] = useState(search);
+    const [isPending, startTransition] = useTransition();
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: {
-                search: searchTerm,
-                page: 1,
-            },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: {
+                    search: searchTerm,
+                    page: 1,
+                },
+                defaultTake: take,
+            });
         });
     };
 
     const handlePageChange = (nextPage: number) => {
-        updateURL({
-            router,
-            pathname,
-            searchParams,
-            newParams: { page: nextPage },
-            defaultTake: take,
+        startTransition(() => {
+            updateURL({
+                router,
+                pathname,
+                searchParams,
+                newParams: { page: nextPage },
+                defaultTake: take,
+            });
         });
     };
 
@@ -105,19 +106,6 @@ export function MailboxesHub({
                     <span>Ver mis invitaciones</span>
                 </Button>
             </div>
-
-            {isAdmin && unassignedCount > 0 && (
-                <div className="flex items-start gap-3 rounded-xl border border-border bg-brand-2/35 p-4 text-xs text-foreground">
-                    <Info className="size-4 shrink-0 mt-0.5" />
-                    <p className="leading-relaxed">
-                        Tienes{" "}
-                        <strong>
-                            {unassignedCount} mensaje{unassignedCount === 1 ? "" : "s"}
-                        </strong>{" "}
-                        previos sin invitación asignada. Abre el buzón de la invitación correspondiente para vincularlos desde el botón de administrador.
-                    </p>
-                </div>
-            )}
 
             {/* Buscador */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -149,7 +137,10 @@ export function MailboxesHub({
                 </span>
             </div>
 
+            <FilterTransitionBar isPending={isPending} label="Actualizando buzones…" />
+
             {/* Grid de buzones */}
+            <div className={`transition-opacity ${isPending ? "opacity-60 pointer-events-none" : ""}`}>
             {data.length === 0 ? (
                 <Card className="border-dashed bg-card/80 py-12 text-center">
                     <CardContent className="flex flex-col items-center justify-center space-y-3">
@@ -281,6 +272,7 @@ export function MailboxesHub({
                     })}
                 </div>
             )}
+            </div>
 
             {/* Paginación */}
             {totalPages > 1 && (
@@ -293,7 +285,7 @@ export function MailboxesHub({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page <= 1}
+                            disabled={page <= 1 || isPending}
                             onClick={() => handlePageChange(page - 1)}
                             className="gap-1 cursor-pointer"
                         >
@@ -304,7 +296,7 @@ export function MailboxesHub({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={page >= totalPages}
+                            disabled={page >= totalPages || isPending}
                             onClick={() => handlePageChange(page + 1)}
                             className="gap-1 cursor-pointer"
                         >

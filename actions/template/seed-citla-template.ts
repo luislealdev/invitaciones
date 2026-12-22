@@ -46,14 +46,14 @@ export const seedCitlaTemplate = async () => {
                 return {
                     ok: true,
                     data: reactivated,
-                    message: "Plantilla base de Citla reactivada correctamente",
+                    message: "Plantilla inicial reactivada correctamente",
                 };
             }
 
             return {
                 ok: true,
                 data: existing,
-                message: "La plantilla base de Citla ya está cargada",
+                message: "La plantilla inicial ya está cargada",
             };
         }
 
@@ -91,7 +91,7 @@ export const seedCitlaTemplate = async () => {
         return {
             ok: true,
             data: created,
-            message: "Plantilla inicial de Citla cargada exitosamente",
+            message: "Plantilla inicial cargada exitosamente",
         };
     } catch (error: unknown) {
         console.error("[SEED_CITLA_TEMPLATE_ERROR]:", error);

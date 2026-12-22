@@ -7,22 +7,30 @@ export const metadata: Metadata = {
   description: 'Diseños increíbles para tus fiestas inolvidables. Tipografía de globos plateados, guestbook interactivo, música en vivo y confirmación RSVP.',
   keywords: ['invitaciones cumpleaños', 'birthday invitation', 'invitaciones digitales', 'invitaciones aesthetic'],
   authors: [{ name: 'Invitta.Link' }],
+  manifest: '/logo/site.webmanifest',
+  appleWebApp: {
+    title: 'Invitta.Link',
+  },
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
+        url: '/logo/favicon-96x96.png',
+        sizes: '96x96',
+        type: 'image/png',
       },
       {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
+        url: '/logo/favicon.ico',
+        sizes: 'any',
       },
     ],
-    apple: '/apple-icon.png',
+    shortcut: '/logo/favicon.ico',
+    apple: [
+      {
+        url: '/logo/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+    ],
   },
 }
 

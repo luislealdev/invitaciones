@@ -3,8 +3,9 @@
 import { randomBytes } from "crypto";
 import bcryptjs from "bcryptjs";
 import { after } from "next/server";
-import { Role, type User } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+
 import prisma from "@/lib/prisma";
 import { auth } from "@/auth.config";
 import { userSchema } from "@/schema/user.schema";
@@ -16,6 +17,18 @@ import {
     buildSetPasswordWhatsAppMessage,
     buildWelcomeWhatsAppMessage,
 } from "@/utils/whatsapp/templates";
+
+const safeUserSelect = {
+    id: true,
+    name: true,
+    email: true,
+    phone: true,
+    gender: true,
+    role: true,
+    isActive: true,
+    createdAt: true,
+    updatedAt: true,
+} as const;
 
 export const createUpdateUser = async (data: unknown) => {
     const parsedData = userSchema.safeParse(data);
@@ -29,63 +42,82 @@ export const createUpdateUser = async (data: unknown) => {
 
     try {
         const session = await auth();
-        const isAdmin = session?.user?.role === Role.ADMIN;
+        const sessionUserId = Number(session?.user?.id);
+        const isAuthenticated =
+            Boolean(session?.user) && Number.isInteger(sessionUserId) && sessionUserId > 0;
+        const isAdmin = isAuthenticated && session?.user?.role === Role.ADMIN;
 
-        // Sanitización de entradas
         const id = parsedData.data.id;
         const cleanName = parsedData.data.name.trim();
         const cleanEmail = parsedData.data.email?.trim().toLowerCase() || null;
         const cleanPhone = parsedData.data.phone ? cleanPhoneNumber(parsedData.data.phone) : null;
         const rawPassword = parsedData.data.password?.trim() || null;
-        const gender = parsedData.data.gender || null;
+        const gender = parsedData.data.gender ?? null;
+        const isActive = parsedData.data.isActive;
 
-        // Seguridad: solo administradores pueden asignar roles con privilegios
+        // Seguridad: solo administradores pueden asignar rol ADMIN.
         let finalRole = parsedData.data.role || Role.GUEST;
         if (finalRole === Role.ADMIN && !isAdmin) {
-            finalRole = Role.GUEST;
+            finalRole = Role.USER;
         }
 
+        // Caso 1: Edición de usuario existente (requiere sesión y ser ADMIN o el propio dueño).
+        if (id !== undefined) {
+            if (!isAuthenticated || (!isAdmin && sessionUserId !== id)) {
+                return {
+                    ok: false,
+                    message: "No tienes permisos para modificar esta cuenta",
+                };
+            }
+        } else if (finalRole === Role.GUEST && !isAuthenticated) {
+            return {
+                ok: false,
+                message: "No tienes permisos para registrar invitados",
+            };
+        }
+
+        const hashedPassword = rawPassword ? await bcryptjs.hash(rawPassword, 10) : null;
+
         const result = await prisma.$transaction(async (tx) => {
-            // Caso 1: Edición de usuario existente
-            if (id) {
+            // Caso 1: Edición
+            if (id !== undefined) {
                 const existingUser = await tx.user.findUnique({
                     where: { id },
+                    select: { id: true, email: true, phone: true },
                 });
 
                 if (!existingUser) {
                     return {
-                        ok: false,
+                        ok: false as const,
                         message: "El usuario especificado no existe",
                     };
                 }
 
-                // Validar colisión de email si cambió
                 if (cleanEmail && cleanEmail !== existingUser.email) {
                     const emailConflict = await tx.user.findFirst({
                         where: { email: cleanEmail, id: { not: id } },
+                        select: { id: true },
                     });
                     if (emailConflict) {
                         return {
-                            ok: false,
+                            ok: false as const,
                             message: "El correo electrónico ya está en uso por otra cuenta",
                         };
                     }
                 }
 
-                // Validar colisión de teléfono si cambió
                 if (cleanPhone && cleanPhone !== existingUser.phone) {
                     const phoneConflict = await tx.user.findFirst({
                         where: { phone: cleanPhone, id: { not: id } },
+                        select: { id: true },
                     });
                     if (phoneConflict) {
                         return {
-                            ok: false,
+                            ok: false as const,
                             message: "El número de teléfono ya está en uso por otra cuenta",
                         };
                     }
                 }
-
-                const hashedPassword = rawPassword ? await bcryptjs.hash(rawPassword, 10) : undefined;
 
                 const updatedUser = await tx.user.update({
                     where: { id },
@@ -96,41 +128,127 @@ export const createUpdateUser = async (data: unknown) => {
                         gender,
                         ...(hashedPassword ? { password: hashedPassword } : {}),
                         ...(isAdmin ? { role: finalRole } : {}),
+                        ...(isAdmin && isActive !== undefined ? { isActive } : {}),
+                    },
+                    select: {
+                        ...safeUserSelect,
+                        password: true,
                     },
                 });
 
+                const { password: updatedPassword, ...safeUser } = updatedUser;
+
                 return {
-                    user: updatedUser,
+                    ok: true as const,
+                    user: safeUser,
                     message: "Usuario actualizado correctamente",
                     isNew: false,
-                    hasPassword: Boolean(updatedUser.password),
+                    hasPassword: Boolean(updatedPassword),
                 };
             }
 
-            // Caso 2: Creación de usuario (o reutilización si ya existe)
-            if (cleanEmail || cleanPhone) {
-                const existingUser = await tx.user.findFirst({
-                    where: {
-                        OR: [
-                            ...(cleanEmail ? [{ email: cleanEmail }] : []),
-                            ...(cleanPhone ? [{ phone: cleanPhone }] : []),
-                        ],
-                    },
-                });
+            // Caso 2: Creación o upgrade limpio GUEST -> USER
+            const [existingByEmail, existingByPhone] = await Promise.all([
+                cleanEmail
+                    ? tx.user.findFirst({
+                          where: { email: cleanEmail },
+                          select: {
+                              id: true,
+                              email: true,
+                              phone: true,
+                              role: true,
+                              isActive: true,
+                              password: true,
+                          },
+                      })
+                    : Promise.resolve(null),
+                cleanPhone
+                    ? tx.user.findFirst({
+                          where: { phone: cleanPhone },
+                          select: {
+                              id: true,
+                              email: true,
+                              phone: true,
+                              role: true,
+                              isActive: true,
+                              password: true,
+                          },
+                      })
+                    : Promise.resolve(null),
+            ]);
 
-                // Si ya estaba registrado, reutilizarlo
-                if (existingUser) {
-                    return {
-                        user: existingUser,
-                        message: "Usuario existente recuperado",
-                        isNew: false,
-                        hasPassword: Boolean(existingUser.password),
-                    };
-                }
+            if (existingByEmail && existingByPhone && existingByEmail.id !== existingByPhone.id) {
+                return {
+                    ok: false as const,
+                    message: "El correo electrónico y el teléfono pertenecen a cuentas distintas.",
+                };
             }
 
-            // Creación de nuevo usuario
-            const hashedPassword = rawPassword ? await bcryptjs.hash(rawPassword, 10) : null;
+            const existingMatch = existingByEmail ?? existingByPhone;
+
+            if (existingMatch) {
+                // Upgrade limpio: un invitado previo (GUEST activo sin contraseña) crea su cuenta SaaS.
+                const canUpgradeGuest =
+                    finalRole === Role.USER &&
+                    !isAdmin &&
+                    existingMatch.role === Role.GUEST &&
+                    existingMatch.isActive &&
+                    !existingMatch.password &&
+                    hashedPassword !== null;
+
+                if (canUpgradeGuest) {
+                    const upgradedUser = await tx.user.update({
+                        where: { id: existingMatch.id },
+                        data: {
+                            name: cleanName,
+                            email: cleanEmail ?? existingMatch.email,
+                            phone: cleanPhone ?? existingMatch.phone,
+                            password: hashedPassword,
+                            gender,
+                            role: Role.USER,
+                            isActive: true,
+                        },
+                        select: safeUserSelect,
+                    });
+
+                    return {
+                        ok: true as const,
+                        user: upgradedUser,
+                        message: "Cuenta creada exitosamente",
+                        isNew: true,
+                        hasPassword: true,
+                    };
+                }
+
+                // Un anfitrión autenticado (ADMIN o USER) puede reutilizar un GUEST existente.
+                if (
+                    finalRole === Role.GUEST &&
+                    isAuthenticated &&
+                    existingMatch.role === Role.GUEST
+                ) {
+                    const reusedGuest = await tx.user.findUnique({
+                        where: { id: existingMatch.id },
+                        select: safeUserSelect,
+                    });
+
+                    if (reusedGuest) {
+                        return {
+                            ok: true as const,
+                            user: reusedGuest,
+                            message: "Invitado existente recuperado",
+                            isNew: false,
+                            hasPassword: false,
+                        };
+                    }
+                }
+
+                return {
+                    ok: false as const,
+                    message: existingByEmail
+                        ? "Ya existe una cuenta registrada con este correo electrónico."
+                        : "Ya existe una cuenta registrada con este número de teléfono.",
+                };
+            }
 
             const newUser = await tx.user.create({
                 data: {
@@ -140,10 +258,13 @@ export const createUpdateUser = async (data: unknown) => {
                     password: hashedPassword,
                     gender,
                     role: finalRole,
+                    isActive: true,
                 },
+                select: safeUserSelect,
             });
 
             return {
+                ok: true as const,
                 user: newUser,
                 message: "Usuario creado correctamente",
                 isNew: true,
@@ -151,26 +272,28 @@ export const createUpdateUser = async (data: unknown) => {
             };
         });
 
-        const { user, isNew, hasPassword } = result;
+        if (!result.ok) {
+            return {
+                ok: false,
+                message: result.message,
+            };
+        }
 
-        // Omitir contraseña en el objeto retornado
-        const { password: _, ...safeUser } = user as User;
+        const { user, isNew, hasPassword } = result;
 
         // Envíos de notificaciones en segundo plano
         if (isNew) {
             after(async () => {
                 try {
-                    // Los invitados (GUEST) no necesitan contraseña para acceder al sistema
                     if (user.role === Role.GUEST) {
                         return;
                     }
 
                     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://invitta.link";
 
-                    // Caso A: Usuario (USER o ADMIN) creado SIN contraseña -> enviar enlace para establecer contraseña
                     if (!hasPassword) {
                         const token = randomBytes(32).toString("hex");
-                        const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas
+                        const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
                         await createPasswordResetTokenAction(user.id, token, expirationDate);
                         const setPasswordLink = `${appUrl}/auth/set-password?token=${token}`;
@@ -188,7 +311,6 @@ export const createUpdateUser = async (data: unknown) => {
                             await sendWhatsApp(user.phone, whatsappMessage);
                         }
                     } else {
-                        // Caso B: Usuario creado CON contraseña -> enviar mensaje de bienvenida
                         if (user.email) {
                             await sendWelcomeEmail({
                                 to: user.email,
@@ -211,15 +333,14 @@ export const createUpdateUser = async (data: unknown) => {
 
         return {
             ok: true,
-            data: safeUser,
+            data: user,
             message: result.message,
         };
-
     } catch (error: unknown) {
         console.error("[CREATE_UPDATE_USER_ERROR]:", error);
         return {
             ok: false,
-            message: error instanceof Error ? error.message : "Error al crear o actualizar el usuario",
+            message: "Error al crear o actualizar el usuario",
         };
     }
-}
+};

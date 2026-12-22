@@ -72,7 +72,7 @@ export const createDefaultBlockContent = (type: BlockType): Prisma.InputJsonObje
                 subtitle: "Desliza para ver todos los detalles",
                 dateLabel: "24 de Octubre",
                 timeLabel: "Sábado • 18:00 hrs",
-                heroImageUrl: "/img/citla.PNG",
+                heroImageUrl: "/placeholder.jpg",
                 overlayImageUrl: "",
                 primaryCtaLabel: "Confirmar Asistencia",
                 secondaryCtaLabel: "Ver Ubicación",
@@ -128,12 +128,12 @@ export const createDefaultBlockContent = (type: BlockType): Prisma.InputJsonObje
                 title: "Nuestra Galería",
                 items: [
                     {
-                        imageUrl: "/img/citla.PNG",
+                        imageUrl: "/placeholder.jpg",
                         caption: "Un momento especial",
                         rotation: -2,
                     },
                     {
-                        imageUrl: "/img/norte-bbs.jpeg",
+                        imageUrl: "/placeholder.jpg",
                         caption: "Listos para festejar",
                         rotation: 2,
                     },

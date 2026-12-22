@@ -107,13 +107,14 @@ export async function createUpdateMessage(data: unknown) {
             if (attendanceId !== undefined && attendanceId !== null && attendanceId !== existing.attendanceId) {
                 const targetAttendance = await prisma.attendance.findUnique({
                     where: { id: attendanceId },
-                    select: { id: true },
+                    select: { id: true, invitationId: true },
                 });
 
-                if (!targetAttendance) {
+                const targetInvitationId = invitationId ?? existing.invitationId;
+                if (!targetAttendance || targetAttendance.invitationId !== targetInvitationId) {
                     return {
                         ok: false,
-                        message: "El registro de asistencia especificado no existe",
+                        message: "El registro de asistencia no pertenece a esta invitación",
                     };
                 }
             }
@@ -146,17 +147,32 @@ export async function createUpdateMessage(data: unknown) {
             };
         }
 
-        // Caso 2: Creación de mensaje (pública desde invitación o autenticada)
-        if (invitationId !== undefined && invitationId !== null) {
-            const targetInvitation = await prisma.invitation.findUnique({
-                where: { id: invitationId },
-                select: { id: true, status: true },
-            });
+        // Caso 2: Creación de mensaje (pública solo en invitaciones PUBLISHED, o manual del dueño/ADMIN)
+        const targetInvitation = await prisma.invitation.findUnique({
+            where: { id: invitationId },
+            select: { id: true, userId: true, status: true },
+        });
 
-            if (!targetInvitation || targetInvitation.status === InvitationStatus.ARCHIVED) {
+        if (!targetInvitation || targetInvitation.status === InvitationStatus.ARCHIVED) {
+            return {
+                ok: false,
+                message: "La invitación especificada no existe o está archivada",
+            };
+        }
+
+        if (targetInvitation.status !== InvitationStatus.PUBLISHED) {
+            const session = await auth();
+            const sessionUserId = Number(session?.user?.id);
+            const isAdmin = session?.user?.role === Role.ADMIN;
+            const isOwner =
+                Boolean(session?.user) &&
+                Number.isInteger(sessionUserId) &&
+                sessionUserId === targetInvitation.userId;
+
+            if (!isAdmin && !isOwner) {
                 return {
                     ok: false,
-                    message: "La invitación especificada no existe o está archivada",
+                    message: "Esta invitación no está disponible para recibir mensajes",
                 };
             }
         }
@@ -178,13 +194,13 @@ export async function createUpdateMessage(data: unknown) {
         if (attendanceId !== undefined && attendanceId !== null) {
             const targetAttendance = await prisma.attendance.findUnique({
                 where: { id: attendanceId },
-                select: { id: true },
+                select: { id: true, invitationId: true },
             });
 
-            if (!targetAttendance) {
+            if (!targetAttendance || targetAttendance.invitationId !== invitationId) {
                 return {
                     ok: false,
-                    message: "El registro de asistencia especificado no existe",
+                    message: "El registro de asistencia no pertenece a esta invitación",
                 };
             }
         }
@@ -193,7 +209,7 @@ export async function createUpdateMessage(data: unknown) {
             data: {
                 name: cleanName,
                 content: cleanContent,
-                invitationId: invitationId ?? null,
+                invitationId,
                 guestId: guestId ?? null,
                 attendanceId: attendanceId ?? null,
                 isActive: true,

@@ -576,7 +576,7 @@ export function BlockRenderer({
                                 <div className="h-3.5 w-20 bg-pink-200/80 border-y border-pink-300/60 mx-auto -mt-5 mb-2" />
                                 <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-neutral-100">
                                     <Image
-                                        src={item.imageUrl || "/img/citla.PNG"}
+                                        src={item.imageUrl || "/placeholder.jpg"}
                                         alt={item.caption || "Foto"}
                                         width={400}
                                         height={400}
